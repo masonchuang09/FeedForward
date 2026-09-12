@@ -42,7 +42,7 @@
           </div>
           <div style="font-family: 'Fraunces', serif; font-size: clamp(38px,5vw,62px); font-weight: 500; line-height: 1.04; letter-spacing: -0.025em; color: #ffffff;">Get in touch.</div>
         </div>
-        <div style="font-size: 18px; line-height: 1.6; letter-spacing: -0.01em; color: rgba(255,255,255,0.72); padding-bottom: 6px;">Reach out anytime. No forms, no runaround. A real person will get back to you.</div>
+        <div style="font-size: 18px; line-height: 1.6; letter-spacing: -0.01em; color: rgba(255,255,255,0.72); padding-bottom: 6px;">Reach out anytime, or apply below. A real person will get back to you.</div>
       </div>
     </div>
   </div>
@@ -150,6 +150,34 @@
     </div>
   </div>
 
+  <div style="background: #f4f2ec; padding: 96px 0 120px;">
+    <div style="max-width: 1180px; margin: 0 auto; padding: 0 clamp(24px,6vw,64px); box-sizing: border-box;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 22px;">
+        <div style="width: 8px; height: 8px; background: #cd8552; flex: none;"></div>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: #0a1a13;">GET INVOLVED</span>
+      </div>
+      <div style="font-family: 'Fraunces', serif; font-size: clamp(28px,3vw,36px); font-weight: 600; letter-spacing: -0.02em; color: #0a1a13; margin-bottom: 44px;">Apply to join or partner.</div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+        <div style="background: #ffffff; border-radius: 10px; padding: 36px; display: flex; flex-direction: column;">
+          <div style="font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; color: #0a1a13;">Membership Application</div>
+          <div style="margin-top: 10px; font-size: 15px; line-height: 1.6; letter-spacing: -0.005em; color: rgba(10,26,19,0.72); flex: 1;">Want to help recover, pack, and deliver food across the Triangle? Apply to join the team.</div>
+          <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=lhwxmnBQl06DQlqL3lr76dQdtgp_SY5AjaJEDiIe3YhUQ0ZYQ1ZSMVc2NVNIOVVFRE9LQlpMTFBMRy4u" target="_blank" rel="noopener noreferrer" style="margin-top: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 15px 26px; border-radius: 6px; background: #172c21;">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: -0.018em; color: #ffffff;">APPLY TO JOIN</span>
+          </a>
+        </div>
+
+        <div style="background: #ffffff; border-radius: 10px; padding: 36px; display: flex; flex-direction: column;">
+          <div style="font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; letter-spacing: -0.015em; color: #0a1a13;">Partnership Inquiry</div>
+          <div style="margin-top: 10px; font-size: 15px; line-height: 1.6; letter-spacing: -0.005em; color: rgba(10,26,19,0.72); flex: 1;">Kitchens, restaurants, and organizations with surplus food or distribution capacity, start here.</div>
+          <a href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=lhwxmnBQl06DQlqL3lr76dQdtgp_SY5AjaJEDiIe3YhUNEMzQkdYRVVRQ0NTU08zTFRaMEU1QTFOMS4u" target="_blank" rel="noopener noreferrer" style="margin-top: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 15px 26px; border-radius: 6px; background: #cd8552;">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: -0.018em; color: #01120c;">SUBMIT INQUIRY</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div style="position: fixed; inset: 0; z-index: 9999; background: #01120c; opacity: {{ menuOpacity }}; pointer-events: {{ menuPointer }}; transition: opacity 0.35s ease;">
     <div style="max-width: 1180px; margin: 0 auto; padding: 32px clamp(24px,6vw,64px) 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between;">
       <a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
@@ -212,7 +240,7 @@ class Component extends DCLogic {
   baseNav = [
     { label: 'Home', href: '/' },
     { label: 'The Team', href: 'The%20Team.dc.html' },
-    { label: 'Our-Work', href: 'Our-Work.dc.html' },
+    { label: 'Our Work', href: 'Our-Work.dc.html' },
     { label: 'Partners', href: 'Partners.dc.html' },
     { label: 'Contact', href: 'Contact.dc.html' },
   ];
