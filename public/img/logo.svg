@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="FeedForward">
+  <defs>
+    <clipPath id="ff-disc"><circle cx="100" cy="100" r="100"/></clipPath>
+    <g id="ff-fork">
+      <rect x="-10.8" y="-179" width="3.6" height="48" rx="1.8"/>
+      <rect x="-4.8" y="-180" width="3.6" height="49" rx="1.8"/>
+      <rect x="1.2" y="-180" width="3.6" height="49" rx="1.8"/>
+      <rect x="7.2" y="-179" width="3.6" height="48" rx="1.8"/>
+      <path d="M-10.8 -134 H10.8 V-128 C10.8 -119 6 -114 2.4 -110 H-2.4 C-6 -114 -10.8 -119 -10.8 -128 Z"/>
+      <path d="M-2.4 -112 H2.4 C2.8 -90 3.9 -70 3.9 -50 V12 H-3.9 V-50 C-3.9 -70 -2.8 -90 -2.4 -112 Z"/>
+    </g>
+    <g id="ff-knife">
+      <path d="M3 -192 C7.5 -160 8 -110 7.2 -64 H-7.2 C-7.8 -110 -5 -160 3 -192 Z"/>
+      <rect x="-6.6" y="-64" width="13.2" height="6" rx="1"/>
+      <rect x="-5" y="-60" width="10" height="72" rx="4"/>
+    </g>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="#16362B"/>
+  <g clip-path="url(#ff-disc)">
+    <g fill="#0C2018" opacity=".6">
+      <use href="#ff-fork" transform="translate(95.5 205) rotate(-10.5) scale(1.32 1)"/>
+      <use href="#ff-knife" transform="translate(110.5 205) rotate(11.5) scale(1.3 1)"/>
+    </g>
+    <g fill="#ECE7DA">
+      <use href="#ff-fork" transform="translate(93 202) rotate(-10.5) scale(1.32 1)"/>
+      <use href="#ff-knife" transform="translate(108 202) rotate(11.5) scale(1.3 1)"/>
+    </g>
+    <g transform="translate(108 202) rotate(11.5) scale(1.3 1)">
+      <path d="M-7.2 -64 C-7.8 -110 -5 -160 3 -192 C-1.2 -150 -2 -108 -1.2 -64 Z" fill="#CFC8B6"/>
+      <rect x="-6.6" y="-64" width="13.2" height="6" rx="1" fill="#BDB5A1"/>
+    </g>
+  </g>
+</svg>
