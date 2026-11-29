@@ -225,8 +225,12 @@ intro.to(counter, {v:100, duration:1.3, ease:'power2.inOut', onUpdate(){ $('#loa
   const setClip = () => { mosaic.style.clipPath = `circle(${clip.r}px at ${cx}px ${cy}px)`; };
   setClip();
   gsap.set('.mosaic-cap', {y:30});
+  /* phones: the reveal is played, not scrubbed. A flick on iPhone coasts at its own speed and a scrubbed clip-path
+     can't keep up with it (jerky and too fast), so the first scroll plays it as one 1.2s motion while CSS sticky holds
+     the stage; scrolling back to the top closes it again. */
+  const phone = innerWidth < 760;
   function build(){
-  const tl = gsap.timeline({scrollTrigger:{trigger:'.hero2', start:'top top', end:'bottom bottom', scrub:innerWidth < 760 ? .4 : 1, invalidateOnRefresh:true, onRefreshInit:measure}});
+  const tl = gsap.timeline(phone ? {paused:true} : {scrollTrigger:{trigger:'.hero2', start:'top top', end:'bottom bottom', scrub:1, invalidateOnRefresh:true, onRefreshInit:measure}});
     tl.fromTo('.l1 > span', {xPercent:0, opacity:1}, {xPercent:-70, opacity:0, ease:'power2.in', duration:.35}, 0)
       .fromTo('.l2 > span', {xPercent:0, opacity:1}, {xPercent:70, opacity:0, ease:'power2.in', duration:.35}, 0)
       .fromTo('.tag, .hero2 .hero-foot', {opacity:1, y:0}, {opacity:0, duration:.2}, 0)
@@ -235,6 +239,9 @@ intro.to(counter, {v:100, duration:1.3, ease:'power2.inOut', onUpdate(){ $('#loa
       .to(clip, {r:() => r1, duration:.55, ease:'power2.inOut', onUpdate:setClip}, .22)
       .fromTo('.mosaic .ph img', {scale:1.35}, {scale:1.05, duration:.7, ease:'none', stagger:{each:.02, from:'center'}}, .22)
       .to('.mosaic-cap', {opacity:1, y:0, duration:.18, ease:'power2.out'}, .78);
+    if(phone) ScrollTrigger.create({trigger:'.hero2', start:'top top-=8',
+      onEnter(){ measure(); tl.timeScale(tl.duration()/1.2).play(); },
+      onLeaveBack(){ tl.timeScale(tl.duration()/.8).reverse(); }});
     ScrollTrigger.refresh();
   }
   if(intro.progress() === 1) build(); else intro.eventCallback('onComplete', build);
@@ -258,7 +265,14 @@ ScrollTrigger.create({onUpdate(self){
 
 /* pinned horizontal process */
 const track = $('.track');
-const hz = gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:'.hz', pin:true, scrub:touch ? true : 1, anticipatePin:touch ? 1 : 0, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
+/* phones: no GSAP pin (on iPhone the pin grabs the page mid-momentum and snaps). The section is made as tall as the
+   sideways travel and CSS sticky holds the shader and the track, so the phone itself keeps the section still. */
+const hzPhone = innerWidth < 760;
+const hzTravel = () => { $('.hz').style.setProperty('--hzt', (track.scrollWidth - innerWidth) + 'px'); };
+if(hzPhone){ hzTravel(); ScrollTrigger.addEventListener('refreshInit', hzTravel); }
+const hz = gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger: hzPhone
+  ? {trigger:'.hz', start:'top top', end:'bottom bottom', scrub:true, invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}
+  : {trigger:'.hz', pin:true, scrub:touch ? true : 1, anticipatePin:touch ? 1 : 0, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
 $$('.panel:not(.intro)').forEach(p => {
   const ph = p.querySelector('.ph');
   if(ph){
