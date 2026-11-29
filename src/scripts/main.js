@@ -153,8 +153,18 @@ if(!hasG || reduce){ $('#loader') && $('#loader').remove(); return; }
 
 gsap.registerPlugin(ScrollTrigger);
 
+/* touchscreens: GSAP drives the finger scroll so pinned sections catch cleanly instead of jumping when the pin starts,
+   and the address bar growing or shrinking no longer recalculates every scroll animation mid-scroll.
+   Lenis only smooths wheels, so it is left off on touch; mouse and trackpad scrolling is unchanged. */
+const touch = matchMedia('(pointer:coarse)').matches;
+if(touch){
+  ScrollTrigger.config({ignoreMobileResize:true});
+  ScrollTrigger.normalizeScroll(true);
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id=a.getAttribute('href'); if(id.length>1 && $(id)){ e.preventDefault(); $(id).scrollIntoView({behavior:'smooth'}); } }));
+}
+
 /* smooth scroll */
-if(window.Lenis){
+if(window.Lenis && !touch){
   const lenis = new Lenis({lerp:.085, wheelMultiplier:1});
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t*1000));
@@ -249,7 +259,7 @@ ScrollTrigger.create({onUpdate(self){
 
 /* pinned horizontal process */
 const track = $('.track');
-const hz = gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:'.hz', pin:true, scrub:1, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
+const hz = gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:'.hz', pin:true, scrub:touch ? .6 : 1, anticipatePin:touch ? 1 : 0, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
 $$('.panel:not(.intro)').forEach(p => {
   const ph = p.querySelector('.ph');
   if(ph){
@@ -296,19 +306,29 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
      lane above it; the line never runs through text at any width. On phones it runs straight down the left edge. */
   function space(){
     /* the first curve (title to first stop) gets the same proportions as the rest, so it isn't squashed into a hook */
-    $('.rt-intro', sec).style.marginBottom = narrow() ? '' : Math.max(innerHeight*.14, sec.clientWidth*.25*1.25 - wordMid(ln[0]) - 40) + 'px';
+    const W = sec.clientWidth;
+    if(narrow()){ /* phones: each crossing gets a gap tall enough for a full, unhurried S */
+      $('.rt-intro', sec).style.marginBottom = Math.round((W/2 - 12)*1.3) + 'px';
+      ln.forEach((l, k) => { if(k < ln.length - 1) l.style.marginBottom = Math.round(Math.max(innerHeight*.22, (W - 24)*.78)) + 'px'; });
+      return;
+    }
+    $('.rt-intro', sec).style.marginBottom = Math.max(innerHeight*.14, W*.25*1.25 - wordMid(ln[0]) - 40) + 'px';
     ln.forEach((l, k) => { if(k === ln.length - 1) return;
-      l.style.marginBottom = narrow() ? '' : Math.max(innerHeight*.22, l.offsetHeight - wordMid(l) - wordMid(ln[k+1]) + 170) + 'px'; });
+      l.style.marginBottom = Math.max(innerHeight*.22, l.offsetHeight - wordMid(l) - wordMid(ln[k+1]) + 170) + 'px'; });
   }
   function draw(){
-    const W = sec.clientWidth, n = narrow(), intro = $('.rt-intro', sec), mid = n ? 12 : W/2;
-    const pts = [[mid, intro.offsetTop + intro.offsetHeight + 40]];
-    ln.forEach((l, k) => { const y = l.offsetTop + wordMid(l), x = n ? 12 : (k % 2 === 0 ? W*.25 : W*.75);
-      pts.push([x, y]); nodes[k].setAttribute('cx', x); nodes[k].setAttribute('cy', y); });
-    pts.push([mid, sec.clientHeight - 40]);
+    const W = sec.clientWidth, n = narrow(), intro = $('.rt-intro', sec), mid = W/2;
+    /* pts: [x, y, stop index or -1]. Desktop: one wide S per stop. Phones: the line runs down beside each lane
+       (left, right, left), crosses the page in an S through each gap, and starts and ends at the centre. */
+    const pts = [[mid, intro.offsetTop + intro.offsetHeight + 40, -1]];
+    ln.forEach((l, k) => { const y = l.offsetTop + wordMid(l), x = n ? (k % 2 === 0 ? 12 : W - 12) : (k % 2 === 0 ? W*.25 : W*.75);
+      if(n) pts.push([x, l.offsetTop - 8, -1]);
+      pts.push([x, y, k]); nodes[k].setAttribute('cx', x); nodes[k].setAttribute('cy', y);
+      if(n) pts.push([x, l.offsetTop + l.offsetHeight + 16, -1]); });
+    pts.push([mid, sec.clientHeight - 40, -1]);
     let d = `M${pts[0][0]},${pts[0][1]}`; at = [];
-    for(let i = 1; i < pts.length; i++){ const [ax, ay] = pts[i-1], [bx, by] = pts[i], m = (by - ay)*.5; d += ` C${ax},${ay+m} ${bx},${by-m} ${bx},${by}`;
-      if(i <= ln.length){ path.setAttribute('d', d); at.push(path.getTotalLength()); } }
+    for(let i = 1; i < pts.length; i++){ const [ax, ay] = pts[i-1], [bx, by, k] = pts[i], m = (by - ay)*.5; d += ` C${ax},${ay+m} ${bx},${by-m} ${bx},${by}`;
+      if(k >= 0){ path.setAttribute('d', d); at[k] = path.getTotalLength(); } }
     path.setAttribute('d', d); ghost.setAttribute('d', d); L = path.getTotalLength(); path.style.strokeDasharray = L;
   }
   space(); ScrollTrigger.addEventListener('refreshInit', space);
@@ -353,17 +373,26 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
       c.style.opacity = box.dataset.drawn ? '1' : '0'; svg.appendChild(c);
     };
     let k = 0;
+    if(innerWidth <= 860){
+      /* stacked: each source's logo drops into the top of the hub, and the hub feeds each partner's logo from below its label */
+      const top = hy - hr, out = $('.hub span').getBoundingClientRect().bottom - b.top + 10;
+      const vs = (x1, y1, x2, y2) => { const m = (y2 - y1)*.5; return `M${x1} ${y1} C ${x1} ${y1+m}, ${x2} ${y2-m}, ${x2} ${y2}`; };
+      $$('.fcol.src .fl').forEach(n => { const r = n.getBoundingClientRect(), dy = gsap.getProperty(n.parentElement, 'y'); wire(vs(r.left - b.left + r.width/2, n.parentElement.getBoundingClientRect().bottom - b.top - dy + 10, hx, top), k++); });
+      $$('.fcol.dst .fl').forEach(n => { const r = n.getBoundingClientRect(), dy = gsap.getProperty(n.parentElement, 'y'); wire(vs(hx, out, r.left - b.left + r.width/2, r.top - b.top - dy - 6), k++); });
+      return;
+    }
     $$('.fcol.src .fnode').forEach(n => { const r = n.getBoundingClientRect(); const x = r.right - b.left + 6, y = r.top - b.top + r.height/2, ex = hx - hr; wire(`M${x} ${y} C ${(x+ex)/2} ${y}, ${(x+ex)/2} ${hy}, ${ex} ${hy}`, k++); });
     $$('.fcol.dst .fnode').forEach(n => { const r = n.getBoundingClientRect(); const x = r.left - b.left - 6, y = r.top - b.top + r.height/2, sx = hx + hr; wire(`M${sx} ${hy} C ${(sx+x)/2} ${hy}, ${(sx+x)/2} ${y}, ${x} ${y}`, k++); });
   }
   draw(); addEventListener('resize', draw); document.fonts && document.fonts.ready.then(draw);
-  ScrollTrigger.create({trigger:box, start:'top 70%', once:true, onEnter(){
+  ScrollTrigger.create({trigger:box, start:innerWidth <= 860 ? 'top 35%' : 'top 70%', once:true, onEnter(){
     draw();
     gsap.to('.flow .wire', {strokeDashoffset:0, duration:1.4, stagger:.08, ease:'power2.inOut'});
     gsap.to('.flow .bead', {opacity:1, duration:.6, delay:1.2, onComplete(){ box.dataset.drawn = '1'; }});
   }});
-  gsap.from('.fcol.src .fnode', {x:-40, opacity:0, stagger:.08, duration:1, ease:'expo.out', scrollTrigger:{trigger:box, start:'top 75%'}});
-  gsap.from('.fcol.dst .fnode', {x:40, opacity:0, stagger:.08, duration:1, ease:'expo.out', scrollTrigger:{trigger:box, start:'top 75%'}});
+  const stacked = innerWidth <= 860; /* stacked rows rise into place; side-by-side columns slide in from their sides */
+  gsap.fromTo('.fcol.src .fnode', {x:stacked ? 0 : -40, y:stacked ? 30 : 0, opacity:0}, {x:0, y:0, opacity:1, stagger:.08, duration:1, ease:'expo.out', scrollTrigger:{trigger:box, start:'top 75%'}});
+  gsap.fromTo('.fcol.dst .fnode', {x:stacked ? 0 : 40, y:stacked ? 30 : 0, opacity:0}, {x:0, y:0, opacity:1, stagger:.08, duration:1, ease:'expo.out', scrollTrigger:{trigger:stacked ? '.fcol.dst' : box, start:stacked ? 'top 80%' : 'top 75%'}});
   gsap.from('.hub', {scale:.4, rotate:-120, opacity:0, duration:1.4, ease:'expo.out', scrollTrigger:{trigger:box, start:'top 75%'}});
 })();
 
