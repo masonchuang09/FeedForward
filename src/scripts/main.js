@@ -272,9 +272,15 @@ const hzPhone = innerWidth < 760;
 if(hzPhone){
   const sec = $('.hz');
   const cue = $('.panel.intro p', sec); if(cue) cue.textContent = cue.textContent.replace('Keep scrolling.', 'Swipe through.');
-  const hint = document.createElement('div'); hint.className = 'hz-hint'; hint.setAttribute('aria-hidden', 'true'); hint.innerHTML = '<span>Swipe</span><i></i>'; sec.appendChild(hint);
-  ScrollTrigger.create({trigger:sec, start:'top 45%', once:true, onEnter(){ hint.classList.add('on'); }});
-  track.addEventListener('scroll', () => { hzProg = track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth); if(track.scrollLeft > 40) hint.classList.add('gone'); }, {passive:true});
+  /* the hint stays on every step: the dot slides the way you can swipe (back, on the last step) and the step dots show where you are */
+  const steps = $$('.panel', track).length;
+  const hint = document.createElement('div'); hint.className = 'hz-hint'; hint.setAttribute('aria-hidden', 'true');
+  hint.innerHTML = '<span>Swipe</span><i></i><b>' + '<em></em>'.repeat(steps) + '</b>'; sec.appendChild(hint);
+  const dots = [...hint.querySelectorAll('em')];
+  const mark = () => { hzProg = track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth);
+    const k = Math.round(hzProg*(steps - 1)); dots.forEach((d, j) => d.classList.toggle('now', j === k)); hint.classList.toggle('back', k === steps - 1); };
+  mark(); ScrollTrigger.create({trigger:sec, start:'top 45%', once:true, onEnter(){ hint.classList.add('on'); }});
+  track.addEventListener('scroll', mark, {passive:true});
   $$('.panel:not(.intro)', track).forEach(p => {
     const ph = p.querySelector('.ph'), tl = gsap.timeline({paused:true});
     if(ph) tl.fromTo(ph, {clipPath:'inset(100% 0% 0% 0% round 18px)'}, {clipPath:'inset(0% 0% 0% 0% round 18px)', duration:.9, ease:'power3.out'}, 0)
@@ -320,6 +326,40 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
    When the drawn line reaches a stop, the dot fills, the paper word rolls up and lifts off the page, and the page takes that lane's tint. */
 (function(){
   const sec = $('.rt'); if(!sec) return;
+  /* phones (Mason's pick 2026-11-29): the three lanes become one sentence that rewrites its ending as you scroll.
+     CSS sticky holds the stage; each swap is a timed roll, never scrubbed, so a flick can't make it jerky. */
+  if(innerWidth < 760){
+    const TINT = ['#DCE7E4', '#EEDFD2', '#DDE8D6'];
+    const lanes = $$('.rt-lane', sec).map(l => ({w:$('.rt-word', l).textContent, ph:l.dataset.ph, h:$('h3', l).textContent, t:$('p', l).textContent, tags:$$('.rt-tags li', l).map(x => x.textContent)}));
+    const box = document.createElement('div'); box.className = 'rtm';
+    box.innerHTML = '<div class="rtm-st"><span class="rtm-k"></span><p class="rtm-lead"></p><div class="rtm-ph" aria-live="polite"></div>'
+      + '<div class="rtm-d"><h3></h3><p></p><div class="rtm-tags"></div></div><div class="rtm-bar">' + lanes.map(() => '<span></span>').join('') + '<i><b></b></i></div></div>';
+    $('.rtm-k', box).textContent = $('.rt-intro h2', sec).textContent;
+    $('.rtm-lead', box).textContent = $('.rt-intro p', sec).textContent.replace(/\s*change that\.\s*$/, '');
+    $$('.rtm-bar span', box).forEach((s, i) => s.textContent = lanes[i].w);
+    sec.classList.add('rt-m'); sec.appendChild(box);
+    const st = $('.rtm-st', box), ph = $('.rtm-ph', box), det = $('.rtm-d', box), bar = $$('.rtm-bar span', box), fill = $('.rtm-bar b', box);
+    const split = t => t.split(' ').map(w => '<span class="rtm-w">' + [...w].map(c => '<span class="rtm-c">' + c + '</span>').join('') + '</span>').join(' ');
+    let cur = -1;
+    function set(i){
+      if(i === cur) return; const first = cur < 0; cur = i;
+      gsap.to(st, {backgroundColor:TINT[i], duration:.9, ease:'power2.out', overwrite:true});
+      bar.forEach((b, j) => b.classList.toggle('on', j === i));
+      gsap.to(fill, {width:((i + 1)/lanes.length*100) + '%', duration:.6, ease:'power3.out', overwrite:true});
+      const swap = () => {
+        ph.innerHTML = split(lanes[i].ph);
+        $('h3', det).textContent = lanes[i].h; $('p', det).textContent = lanes[i].t;
+        $('.rtm-tags', det).innerHTML = ''; lanes[i].tags.forEach((t, j) => { if(j) $('.rtm-tags', det).appendChild(document.createElement('i')); $('.rtm-tags', det).appendChild(document.createTextNode(t)); });
+        gsap.fromTo($$('.rtm-c', ph), {yPercent:115}, {yPercent:0, stagger:.022, duration:.7, ease:'power3.out'});
+        gsap.fromTo(det, {y:14, opacity:0}, {y:0, opacity:1, duration:.55, delay:.25, ease:'power2.out', overwrite:true});
+      };
+      const out = $$('.rtm-c', ph); gsap.killTweensOf(out);
+      if(first || !out.length) swap(); else gsap.to(out, {yPercent:-115, stagger:.01, duration:.3, ease:'power2.in', onComplete:swap});
+    }
+    set(0);
+    ScrollTrigger.create({trigger:box, start:'top top', end:'bottom bottom', onUpdate(self){ set(Math.min(lanes.length - 1, Math.floor(self.progress*lanes.length))); }});
+    return;
+  }
   const svg = $('.rt-svg', sec), path = $('.rt-ink', sec), ghost = $('.rt-ghost', sec), rider = $('.rt-rider', sec), ln = $$('.rt-lane', sec);
   const TINT = ['#DCE7E4', '#EEDFD2', '#DDE8D6'], BASE = '#E7EBE3';
   const nodes = ln.map(() => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 7); c.setAttribute('class', 'rt-node'); svg.appendChild(c); return c; });
@@ -418,6 +458,32 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
   gsap.fromTo('.fcol.src .fnode', {x:stacked ? 0 : -40, y:stacked ? 30 : 0, opacity:0}, {x:0, y:0, opacity:1, stagger:.08, duration:1, ease:'expo.out', scrollTrigger:{trigger:box, start:'top 75%'}});
   gsap.fromTo('.fcol.dst .fnode', {x:stacked ? 0 : 40, y:stacked ? 30 : 0, opacity:0}, {x:0, y:0, opacity:1, stagger:.08, duration:1, ease:'expo.out', scrollTrigger:{trigger:stacked ? '.fcol.dst' : box, start:stacked ? 'top 80%' : 'top 75%'}});
   gsap.from('.hub', {scale:.4, rotate:-120, opacity:0, duration:1.4, ease:'expo.out', scrollTrigger:{trigger:box, start:'top 75%'}});
+})();
+
+/* phones (Mason's pick 2026-11-29): the timeline becomes a swipe strip, the same gesture as Physical work.
+   A rail of dates fills as you swipe; events without a photo get a type panel, and Next gets a dashed panel. */
+(function(){
+  const tl = $('.tl2'); if(!tl || innerWidth >= 760) return;
+  const evs = $$('.ev', tl), strip = document.createElement('div'); strip.className = 'tls';
+  strip.innerHTML = '<div class="tls-rail"><i></i><b></b></div><div class="tls-cards"></div><div class="tls-hint" aria-hidden="true"><span>Swipe</span><i></i></div>';
+  const rail = $('.tls-rail', strip), cards = $('.tls-cards', strip), fill = $('b', rail);
+  const ticks = evs.map((e, i) => {
+    const t = $('time', e).textContent, p = $('p', e).textContent, img = $('img', e), next = e.classList.contains('next');
+    const c = document.createElement('article'); c.className = 'tls-card' + (next ? ' next' : '');
+    const pic = document.createElement('div'); pic.className = 'tls-pic' + (img ? '' : next ? ' nx' : ' say');
+    if(img){ const im = document.createElement('img'); im.src = img.getAttribute('src'); im.alt = img.alt; im.style.objectPosition = img.style.objectPosition; im.loading = 'lazy'; pic.appendChild(im); }
+    else pic.textContent = next ? 'Next' : p;
+    const tm = document.createElement('time'); tm.textContent = t; c.append(pic, tm);
+    if(img || next){ const pp = document.createElement('p'); pp.textContent = p; c.appendChild(pp); }
+    cards.appendChild(c);
+    const k = document.createElement('span'); k.className = 'tls-tk' + (next ? ' next' : ''); k.style.left = (i/(evs.length - 1)*100) + '%';
+    k.innerHTML = '<i></i><em></em>'; $('em', k).textContent = next ? 'Next' : t.slice(0, 3); rail.appendChild(k); return k;
+  });
+  tl.classList.add('tl-off'); tl.after(strip);
+  const mark = () => { const n = evs.length - 1, i = Math.round(cards.scrollLeft / Math.max(1, cards.scrollWidth - cards.clientWidth)*n);
+    fill.style.width = (i/n*100) + '%'; ticks.forEach((t, j) => t.classList.toggle('on', j <= i)); };
+  cards.addEventListener('scroll', mark, {passive:true}); mark();
+  gsap.fromTo($$('.tls-card', cards).slice(0, 2), {y:40, opacity:0}, {y:0, opacity:1, stagger:.1, duration:1, ease:'expo.out', scrollTrigger:{trigger:strip, start:'top 85%'}});
 })();
 
 /* timeline: the spine fills as you read; each dot lights when the line reaches it */
