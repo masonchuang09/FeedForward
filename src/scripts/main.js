@@ -226,7 +226,7 @@ intro.to(counter, {v:100, duration:1.3, ease:'power2.inOut', onUpdate(){ $('#loa
   setClip();
   gsap.set('.mosaic-cap', {y:30});
   function build(){
-  const tl = gsap.timeline({scrollTrigger:{trigger:'.hero2', start:'top top', end:'bottom bottom', scrub:innerWidth < 760 ? true : 1, invalidateOnRefresh:true, onRefreshInit:measure}});
+  const tl = gsap.timeline({scrollTrigger:{trigger:'.hero2', start:'top top', end:'bottom bottom', scrub:innerWidth < 760 ? .4 : 1, invalidateOnRefresh:true, onRefreshInit:measure}});
     tl.fromTo('.l1 > span', {xPercent:0, opacity:1}, {xPercent:-70, opacity:0, ease:'power2.in', duration:.35}, 0)
       .fromTo('.l2 > span', {xPercent:0, opacity:1}, {xPercent:70, opacity:0, ease:'power2.in', duration:.35}, 0)
       .fromTo('.tag, .hero2 .hero-foot', {opacity:1, y:0}, {opacity:0, duration:.2}, 0)
