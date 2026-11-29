@@ -282,27 +282,55 @@ cards.forEach((c,i) => {
 });
 cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, duration:1.1, ease:'expo.out', scrollTrigger:{trigger:c, start:'top 75%'}}));
 
-/* beyond the pickups: pinned fly-through. Each lane's word rushes past you while the shader changes color. */
+/* beyond the pickups: an ink route runs down past each lane, dotted ahead of you, with a kraft dot on its tip.
+   When the drawn line reaches a stop, the dot fills, the paper word rolls up and lifts off the page, and the page takes that lane's tint. */
 (function(){
-  let p3 = 0, on3 = false;
-  new IntersectionObserver(es => { on3 = es[0].isIntersecting; }).observe($('.b2'));
-
-  const tl = gsap.timeline({defaults:{ease:'none'}, scrollTrigger:{trigger:'.b2', pin:true, start:'top top', end:'+=380%', scrub:1, onUpdate(self){ p3 = self.progress; }}});
-  tl.fromTo('.b2intro h2', {scale:.9, opacity:.45}, {scale:1, opacity:1, duration:.6, ease:'power2.out'}, 0)
-    .fromTo('.b2intro p', {y:30, opacity:0}, {y:0, opacity:1, duration:.5, ease:'power2.out'}, .2)
-    .to('.b2intro', {scale:1.6, opacity:0, filter:'blur(14px)', duration:.8, ease:'power2.in'}, 1.1);
-  $$('.b2word').forEach((w, k) => {
-    const t = 1.6 + k * 3;
-    const lane = $(`.b2lane[data-i="${k}"]`), bar = $$('.b2prog i')[k];
-    tl.fromTo(w, {scale:.18, opacity:0, filter:'blur(16px)'}, {scale:1, opacity:1, filter:'blur(0px)', duration:1.1, ease:'power2.out'}, t)
-      .to(w, {scale:9, opacity:0, filter:'blur(10px)', duration:1.1, ease:'power3.in'}, t + 1.5)
-      .fromTo(lane, {y:50, opacity:0}, {y:0, opacity:1, duration:.6, ease:'power2.out'}, t + .9)
-      .fromTo(lane.querySelectorAll('li'), {y:14, opacity:0}, {y:0, opacity:1, stagger:.08, duration:.4}, t + 1.2)
-      .fromTo(bar, {scaleX:0}, {scaleX:1, duration:2.6}, t);
-    if(k < 2) tl.to(lane, {y:-40, opacity:0, duration:.5, ease:'power2.in'}, t + 2.6);
-    tl.to('.b2', {'--b2bg': ['#DCE7E4', '#EEDFD2', '#DDE8D6'][k], duration:1}, t);
+  const sec = $('.rt'); if(!sec) return;
+  const svg = $('.rt-svg', sec), path = $('.rt-ink', sec), ghost = $('.rt-ghost', sec), rider = $('.rt-rider', sec), ln = $$('.rt-lane', sec);
+  const TINT = ['#DCE7E4', '#EEDFD2', '#DDE8D6'], BASE = '#E7EBE3';
+  const nodes = ln.map(() => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 7); c.setAttribute('class', 'rt-node'); svg.appendChild(c); return c; });
+  let at = [], L = 0;
+  const wordMid = l => { const w = $('.rt-word', l); return w.offsetTop + w.offsetHeight/2; };
+  const narrow = () => sec.clientWidth < 760;
+  /* the wide S crosses the page halfway between two stops, so each gap is sized to put that crossing below the
+     lane above it; the line never runs through text at any width. On phones it runs straight down the left edge. */
+  function space(){
+    /* the first curve (title to first stop) gets the same proportions as the rest, so it isn't squashed into a hook */
+    $('.rt-intro', sec).style.marginBottom = narrow() ? '' : Math.max(innerHeight*.14, sec.clientWidth*.25*1.25 - wordMid(ln[0]) - 40) + 'px';
+    ln.forEach((l, k) => { if(k === ln.length - 1) return;
+      l.style.marginBottom = narrow() ? '' : Math.max(innerHeight*.22, l.offsetHeight - wordMid(l) - wordMid(ln[k+1]) + 170) + 'px'; });
+  }
+  function draw(){
+    const W = sec.clientWidth, n = narrow(), intro = $('.rt-intro', sec), mid = n ? 12 : W/2;
+    const pts = [[mid, intro.offsetTop + intro.offsetHeight + 40]];
+    ln.forEach((l, k) => { const y = l.offsetTop + wordMid(l), x = n ? 12 : (k % 2 === 0 ? W*.25 : W*.75);
+      pts.push([x, y]); nodes[k].setAttribute('cx', x); nodes[k].setAttribute('cy', y); });
+    pts.push([mid, sec.clientHeight - 40]);
+    let d = `M${pts[0][0]},${pts[0][1]}`; at = [];
+    for(let i = 1; i < pts.length; i++){ const [ax, ay] = pts[i-1], [bx, by] = pts[i], m = (by - ay)*.5; d += ` C${ax},${ay+m} ${bx},${by-m} ${bx},${by}`;
+      if(i <= ln.length){ path.setAttribute('d', d); at.push(path.getTotalLength()); } }
+    path.setAttribute('d', d); ghost.setAttribute('d', d); L = path.getTotalLength(); path.style.strokeDasharray = L;
+  }
+  space(); ScrollTrigger.addEventListener('refreshInit', space);
+  draw();
+  const st = ScrollTrigger.create({trigger:sec, start:'top 55%', end:'bottom 75%', onRefresh: draw});
+  const stops = ln.map(l => { const w = $('.rt-word', l), ch = w.querySelectorAll('.rt-ch');
+    /* the light sits above the middle of the screen, so the shadow swings a little as the word scrolls past */
+    gsap.fromTo(w, {'--sx':'10px'}, {'--sx':'-10px', ease:'none', scrollTrigger:{trigger:l, start:'top bottom', end:'bottom top', scrub:true}});
+    return gsap.timeline({paused:true})
+      .fromTo(ch, {yPercent:115}, {yPercent:0, stagger:.045, duration:.8, ease:'power3.out'})
+      .fromTo([...l.children].slice(1), {y:24, opacity:0}, {y:0, opacity:1, stagger:.07, duration:.7, ease:'power2.out'}, .35)
+      .fromTo(w, {y:0, '--sy':'0px', '--sb':'0px', '--sa':0}, {y:-6, '--sy':'14px', '--sb':'16px', '--sa':.16, duration:1.1, ease:'power2.out'}, .6); });
+  const lit = ln.map(() => false);
+  gsap.ticker.add(() => {
+    const goal = L*(1 - st.progress), cur = parseFloat(path.style.strokeDashoffset), off = isNaN(cur) ? goal : cur + (goal - cur)*.12;
+    path.style.strokeDashoffset = off;
+    const drawn = L - off; let changed = false;
+    lit.forEach((was, k) => { const now = drawn >= at[k] - 2; if(now === was) return; lit[k] = now; changed = true;
+      nodes[k].classList.toggle('on', now); now ? stops[k].timeScale(1).play() : stops[k].timeScale(1.8).reverse(); });
+    if(changed){ const top = lit.lastIndexOf(true); gsap.to(sec, {backgroundColor: top < 0 ? BASE : TINT[top], duration:1.2, ease:'power2.out', overwrite:true}); }
+    const p = path.getPointAtLength(Math.max(0, drawn)); rider.setAttribute('cx', p.x); rider.setAttribute('cy', p.y); rider.setAttribute('opacity', drawn > 2 && drawn < L - 2 ? 1 : 0);
   });
-  tl.to({}, {duration:.6});
 })();
 
 /* who we work with: wires from each donor into FeedForward and out to each partner, with food beads flowing */
