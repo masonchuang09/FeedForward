@@ -352,8 +352,18 @@ main > *:not(.hero){position:relative;z-index:1}
 #gl2{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0a1a14}
 .hz{position:relative}
 .track{position:relative;z-index:1}
-/* phones: the section is as tall as the sideways travel (--hzt, set in main.js) and CSS sticky holds the shader and track instead of a GSAP pin */
-@media (max-width:759px){.hz{height:calc(100svh + var(--hzt,0px));overflow:clip}#gl2{position:sticky;top:0;height:100svh}.track{position:sticky;top:0;height:100svh;margin-top:-100svh}}
+/* phones: the steps are a native swipe carousel (snaps one step at a time, the next step peeks in from the right)
+   with a small "Swipe" hint whose kraft dot slides left until the first swipe (main.js adds it) */
+@media (max-width:759px){
+  .track{width:auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-inline:7vw}
+  .track::-webkit-scrollbar{display:none}
+  .panel,.panel.intro{width:86vw;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always}
+  .hz-hint{position:absolute;z-index:3;left:50%;bottom:max(24px, env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:10px 16px 10px 18px;border-radius:999px;background:rgba(231,235,227,.1);border:1px solid rgba(231,235,227,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--chalk);font-size:13px;letter-spacing:.01em;pointer-events:none;opacity:0;transform:translate(-50%,14px);transition:opacity .6s,transform .7s cubic-bezier(.2,.9,.3,1)}
+  .hz-hint.on{opacity:1;transform:translate(-50%,0)}
+  .hz-hint.on.gone{opacity:0;transform:translate(-50%,14px)}
+  .hz-hint i{position:relative;width:36px;height:2px;border-radius:2px;background:rgba(231,235,227,.22)}
+  .hz-hint i::after{content:"";position:absolute;top:50%;right:0;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--kraft);animation:hzswipe 1.7s cubic-bezier(.6,0,.2,1) infinite}
+  @keyframes hzswipe{0%{transform:translateX(0);opacity:0}15%{opacity:1}70%{transform:translateX(-28px);opacity:1}100%{transform:translateX(-28px);opacity:0}}}
 .ring{position:absolute;right:12%;top:12%;width:min(46vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%, transparent 0 27%, #E2B477 29%, #9C6A33 46%, #4A2E12 58%, transparent 60%);box-shadow:inset 0 0 80px rgba(0,0,0,.4);filter:saturate(1.1);animation:spin 26s linear infinite}
 .ring::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%, rgba(255,240,210,.55), transparent 35%);mix-blend-mode:screen}
 @keyframes spin{to{transform:rotate(360deg)}}

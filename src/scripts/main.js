@@ -265,15 +265,26 @@ ScrollTrigger.create({onUpdate(self){
 
 /* pinned horizontal process */
 const track = $('.track');
-/* phones: no GSAP pin (on iPhone the pin grabs the page mid-momentum and snaps). The section is made as tall as the
-   sideways travel and CSS sticky holds the shader and the track, so the phone itself keeps the section still. */
+/* phones: a native swipe carousel instead of a pin (a vertical swipe driving a sideways slide never feels right
+   under a thumb). The track scrolls sideways with CSS snap, the shader follows the swipe, each step's photo and
+   text play in as it lands, and a small hint shows it swipes until the first swipe. */
 const hzPhone = innerWidth < 760;
-const hzTravel = () => { $('.hz').style.setProperty('--hzt', (track.scrollWidth - innerWidth) + 'px'); };
-if(hzPhone){ hzTravel(); ScrollTrigger.addEventListener('refreshInit', hzTravel); }
-const hz = gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger: hzPhone
-  ? {trigger:'.hz', start:'top top', end:'bottom bottom', scrub:true, invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}
-  : {trigger:'.hz', pin:true, scrub:touch ? true : 1, anticipatePin:touch ? 1 : 0, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
-$$('.panel:not(.intro)').forEach(p => {
+if(hzPhone){
+  const sec = $('.hz');
+  const cue = $('.panel.intro p', sec); if(cue) cue.textContent = cue.textContent.replace('Keep scrolling.', 'Swipe through.');
+  const hint = document.createElement('div'); hint.className = 'hz-hint'; hint.setAttribute('aria-hidden', 'true'); hint.innerHTML = '<span>Swipe</span><i></i>'; sec.appendChild(hint);
+  ScrollTrigger.create({trigger:sec, start:'top 45%', once:true, onEnter(){ hint.classList.add('on'); }});
+  track.addEventListener('scroll', () => { hzProg = track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth); if(track.scrollLeft > 40) hint.classList.add('gone'); }, {passive:true});
+  $$('.panel:not(.intro)', track).forEach(p => {
+    const ph = p.querySelector('.ph'), tl = gsap.timeline({paused:true});
+    if(ph) tl.fromTo(ph, {clipPath:'inset(100% 0% 0% 0% round 18px)'}, {clipPath:'inset(0% 0% 0% 0% round 18px)', duration:.9, ease:'power3.out'}, 0)
+             .fromTo(ph.querySelector('img'), {scale:1.18}, {scale:1.04, duration:1.4, ease:'power2.out'}, 0);
+    tl.fromTo(p.querySelectorAll('.num, .kicker, h3, .d'), {y:40, opacity:0}, {y:0, opacity:1, stagger:.08, duration:.7, ease:'power3.out'}, .2);
+    new IntersectionObserver(es => { if(es[0].isIntersecting) tl.play(); }, {root:track, threshold:.55}).observe(p);
+  });
+}
+const hz = hzPhone ? null : gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:'.hz', pin:true, scrub:touch ? true : 1, anticipatePin:touch ? 1 : 0, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
+if(!hzPhone) $$('.panel:not(.intro)').forEach(p => {
   const ph = p.querySelector('.ph');
   if(ph){
   gsap.fromTo(ph, {clipPath:'inset(100% 0% 0% 0% round 18px)'}, {clipPath:'inset(0% 0% 0% 0% round 18px)', ease:'none', scrollTrigger:{trigger:p, containerAnimation:hz, start:'left 85%', end:'left 25%', scrub:true}});
