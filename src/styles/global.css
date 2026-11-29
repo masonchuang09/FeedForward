@@ -296,6 +296,7 @@ main > *:not(.hero){position:relative;z-index:1}
 
 /* cover B: the logo disc opens into a photo mosaic */
 .hero2{position:relative;height:230vh;background:var(--chalk);color:var(--ink)}
+@media (max-width:759px){.hero2{height:160svh}} /* phones: the cover opens in one flick instead of 1.3 screens */
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .hero2-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .lock{margin:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.2vw,36px);font-family:var(--display);font-weight:600;font-size:clamp(48px,12vw,204px);line-height:.85;letter-spacing:-.04em;font-variation-settings:'opsz' 96,'wdth' 80;white-space:nowrap}
