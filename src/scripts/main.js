@@ -153,13 +153,12 @@ if(!hasG || reduce){ $('#loader') && $('#loader').remove(); return; }
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* touchscreens: GSAP drives the finger scroll so pinned sections catch cleanly instead of jumping when the pin starts,
-   and the address bar growing or shrinking no longer recalculates every scroll animation mid-scroll.
-   Lenis only smooths wheels, so it is left off on touch; mouse and trackpad scrolling is unchanged. */
+/* touchscreens keep the phone's own native scrolling (never normalizeScroll: it moved scrolling onto the JS thread
+   beside the shaders and made every page scroll chunky on iPhone). The address bar growing or shrinking no longer
+   recalculates every scroll animation mid-scroll. Lenis only smooths wheels, so it is left off on touch. */
 const touch = matchMedia('(pointer:coarse)').matches;
 if(touch){
   ScrollTrigger.config({ignoreMobileResize:true});
-  ScrollTrigger.normalizeScroll(true);
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id=a.getAttribute('href'); if(id.length>1 && $(id)){ e.preventDefault(); $(id).scrollIntoView({behavior:'smooth'}); } }));
 }
 
@@ -259,7 +258,7 @@ ScrollTrigger.create({onUpdate(self){
 
 /* pinned horizontal process */
 const track = $('.track');
-const hz = gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:'.hz', pin:true, scrub:touch ? .6 : 1, anticipatePin:touch ? 1 : 0, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
+const hz = gsap.to(track, {x:() => -(track.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:'.hz', pin:true, scrub:touch ? true : 1, anticipatePin:touch ? 1 : 0, end:() => '+=' + (track.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ hzProg = self.progress; }}});
 $$('.panel:not(.intro)').forEach(p => {
   const ph = p.querySelector('.ph');
   if(ph){
