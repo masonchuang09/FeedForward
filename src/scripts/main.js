@@ -92,7 +92,7 @@ function makeShader(c, palFn, scrollFn, activeFn, vig, speed){
   const uV=U('v'), uR=U('r'), uT=U('t'), uM=U('m'), uS=U('s'), uC=[U('c0'),U('c1'),U('c2'),U('c3')];
   let mx=.5,my=.5,tx=.5,ty=.5;
   addEventListener('pointermove', e => { tx=e.clientX/innerWidth; ty=1-e.clientY/innerHeight; });
-  function size(){ const k=Math.min(devicePixelRatio,1.5)*.7; c.width=Math.round(c.clientWidth*k); c.height=Math.round(c.clientHeight*k); gl.viewport(0,0,c.width,c.height); }
+  function size(){ const k=Math.min(devicePixelRatio,1.5)*(innerWidth < 760 ? .45 : .7); /* phones: lighter shader so it never competes with a swipe */ c.width=Math.round(c.clientWidth*k); c.height=Math.round(c.clientHeight*k); gl.viewport(0,0,c.width,c.height); }
   size(); addEventListener('resize', size);
   const t0 = performance.now();
   function frame(now){
@@ -326,38 +326,33 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
    When the drawn line reaches a stop, the dot fills, the paper word rolls up and lifts off the page, and the page takes that lane's tint. */
 (function(){
   const sec = $('.rt'); if(!sec) return;
-  /* phones (Mason's pick 2026-11-29): the three lanes become one sentence that rewrites its ending as you scroll.
-     CSS sticky holds the stage; each swap is a timed roll, never scrubbed, so a flick can't make it jerky. */
+  /* phones (Mason's pick 2026-11-29, after the scroll-driven sentence broke on quick scrolls): the three lanes are a
+     tap index. Three big words stacked like a table of contents; tap one to open it in place with its tint, the others
+     fold away. Nothing here is tied to scrolling. Schools starts open so nobody lands on a closed list. */
   if(innerWidth < 760){
-    const TINT = ['#DCE7E4', '#EEDFD2', '#DDE8D6'];
-    const lanes = $$('.rt-lane', sec).map(l => ({w:$('.rt-word', l).textContent, ph:l.dataset.ph, h:$('h3', l).textContent, t:$('p', l).textContent, tags:$$('.rt-tags li', l).map(x => x.textContent)}));
-    const box = document.createElement('div'); box.className = 'rtm';
-    box.innerHTML = '<div class="rtm-st"><span class="rtm-k"></span><p class="rtm-lead"></p><div class="rtm-ph" aria-live="polite"></div>'
-      + '<div class="rtm-d"><h3></h3><p></p><div class="rtm-tags"></div></div><div class="rtm-bar">' + lanes.map(() => '<span></span>').join('') + '<i><b></b></i></div></div>';
-    $('.rtm-k', box).textContent = $('.rt-intro h2', sec).textContent;
-    $('.rtm-lead', box).textContent = $('.rt-intro p', sec).textContent.replace(/\s*change that\.\s*$/, '');
-    $$('.rtm-bar span', box).forEach((s, i) => s.textContent = lanes[i].w);
-    sec.classList.add('rt-m'); sec.appendChild(box);
-    const st = $('.rtm-st', box), ph = $('.rtm-ph', box), det = $('.rtm-d', box), bar = $$('.rtm-bar span', box), fill = $('.rtm-bar b', box);
-    const split = t => t.split(' ').map(w => '<span class="rtm-w">' + [...w].map(c => '<span class="rtm-c">' + c + '</span>').join('') + '</span>').join(' ');
-    let cur = -1;
-    function set(i){
-      if(i === cur) return; const first = cur < 0; cur = i;
-      gsap.to(st, {backgroundColor:TINT[i], duration:.9, ease:'power2.out', overwrite:true});
-      bar.forEach((b, j) => b.classList.toggle('on', j === i));
-      gsap.to(fill, {width:((i + 1)/lanes.length*100) + '%', duration:.6, ease:'power3.out', overwrite:true});
-      const swap = () => {
-        ph.innerHTML = split(lanes[i].ph);
-        $('h3', det).textContent = lanes[i].h; $('p', det).textContent = lanes[i].t;
-        $('.rtm-tags', det).innerHTML = ''; lanes[i].tags.forEach((t, j) => { if(j) $('.rtm-tags', det).appendChild(document.createElement('i')); $('.rtm-tags', det).appendChild(document.createTextNode(t)); });
-        gsap.fromTo($$('.rtm-c', ph), {yPercent:115}, {yPercent:0, stagger:.022, duration:.7, ease:'power3.out'});
-        gsap.fromTo(det, {y:14, opacity:0}, {y:0, opacity:1, duration:.55, delay:.25, ease:'power2.out', overwrite:true});
-      };
-      const out = $$('.rtm-c', ph); gsap.killTweensOf(out);
-      if(first || !out.length) swap(); else gsap.to(out, {yPercent:-115, stagger:.01, duration:.3, ease:'power2.in', onComplete:swap});
-    }
-    set(0);
-    ScrollTrigger.create({trigger:box, start:'top top', end:'bottom bottom', onUpdate(self){ set(Math.min(lanes.length - 1, Math.floor(self.progress*lanes.length))); }});
+    const lanes = $$('.rt-lane', sec).map(l => ({w:$('.rt-word', l).textContent, h:$('h3', l).textContent, t:$('p', l).textContent, tags:$$('.rt-tags li', l).map(x => x.textContent)}));
+    const box = document.createElement('div'); box.className = 'rti';
+    const k = document.createElement('span'); k.className = 'rti-k'; k.textContent = $('.rt-intro h2', sec).textContent;
+    const lead = document.createElement('p'); lead.className = 'rti-lead'; lead.textContent = $('.rt-intro p', sec).textContent;
+    const list = document.createElement('div'); list.className = 'rti-list';
+    lanes.forEach((l, i) => {
+      const row = document.createElement('div'); row.className = 'rti-row' + (i === 0 ? ' open' : '');
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rti-btn'; btn.setAttribute('aria-expanded', i === 0 ? 'true' : 'false');
+      btn.innerHTML = '<span class="rti-n"></span><span class="rti-w"></span><span class="rti-p" aria-hidden="true"></span>';
+      $('.rti-n', btn).textContent = (i + 1) + ' of ' + lanes.length; $('.rti-w', btn).textContent = l.w;
+      const body = document.createElement('div'); body.className = 'rti-body';
+      const inner = document.createElement('div'), h = document.createElement('h3'), t = document.createElement('p'), tags = document.createElement('div');
+      h.textContent = l.h; t.textContent = l.t; tags.className = 'rti-tags';
+      l.tags.forEach((x, j) => { if(j) tags.appendChild(document.createElement('i')); tags.appendChild(document.createTextNode(x)); });
+      inner.append(h, t, tags); body.appendChild(inner); row.append(btn, body); list.appendChild(row);
+      btn.addEventListener('click', () => {
+        const was = row.classList.contains('open');
+        $$('.rti-row', list).forEach(r => { r.classList.remove('open'); $('.rti-btn', r).setAttribute('aria-expanded', 'false'); });
+        if(!was){ row.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+      });
+    });
+    box.append(k, lead, list); sec.classList.add('rt-m'); sec.appendChild(box);
+    gsap.fromTo($$('.rti-row', list), {y:40, opacity:0}, {y:0, opacity:1, stagger:.1, duration:1, ease:'expo.out', scrollTrigger:{trigger:list, start:'top 85%'}});
     return;
   }
   const svg = $('.rt-svg', sec), path = $('.rt-ink', sec), ghost = $('.rt-ghost', sec), rider = $('.rt-rider', sec), ln = $$('.rt-lane', sec);
@@ -471,7 +466,7 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
     const t = $('time', e).textContent, p = $('p', e).textContent, img = $('img', e), next = e.classList.contains('next');
     const c = document.createElement('article'); c.className = 'tls-card' + (next ? ' next' : '');
     const pic = document.createElement('div'); pic.className = 'tls-pic' + (img ? '' : next ? ' nx' : ' say');
-    if(img){ const im = document.createElement('img'); im.src = img.getAttribute('src'); im.alt = img.alt; im.style.objectPosition = img.style.objectPosition; im.loading = 'lazy'; pic.appendChild(im); }
+    if(img){ const im = document.createElement('img'); im.src = img.getAttribute('src'); im.alt = img.alt; im.style.objectPosition = img.style.objectPosition; im.decoding = 'async'; pic.appendChild(im); }
     else pic.textContent = next ? 'Next' : p;
     const tm = document.createElement('time'); tm.textContent = t; c.append(pic, tm);
     if(img || next){ const pp = document.createElement('p'); pp.textContent = p; c.appendChild(pp); }

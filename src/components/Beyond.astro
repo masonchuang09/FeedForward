@@ -1,8 +1,8 @@
 ---
 const lanes = [
-  { word: "Schools", ph: "bring SHARE to more schools.", title: "School food recovery", text: "Helping bring SHARE, Wake County's school cafeteria food-sharing program, to more schools: building carts, training students, helping new schools launch.", tags: ["Sharing carts", "Student training", "School launches"] },
-  { word: "Policy", ph: "push for better dairy rules.", title: "Advocacy", text: "North Carolina's school guidelines keep cafeterias from saving unopened milk, cheese and yogurt. We're organizing students to push for better rules and to support a school food recovery bill.", tags: ["Dairy guidelines", "School food recovery bill", "Student voices"] },
-  { word: "Community", ph: "link students with pantries.", title: "Community connections", text: "Linking students with food pantries and food-security groups that want young volunteers.", tags: ["Pantries", "Food-security groups", "Volunteers"] },
+  { word: "Schools", title: "School food recovery", text: "Helping bring SHARE, Wake County's school cafeteria food-sharing program, to more schools: building carts, training students, helping new schools launch.", tags: ["Sharing carts", "Student training", "School launches"] },
+  { word: "Policy", title: "Advocacy", text: "North Carolina's school guidelines keep cafeterias from saving unopened milk, cheese and yogurt. We're organizing students to push for better rules and to support a school food recovery bill.", tags: ["Dairy guidelines", "School food recovery bill", "Student voices"] },
+  { word: "Community", title: "Community connections", text: "Linking students with food pantries and food-security groups that want young volunteers.", tags: ["Pantries", "Food-security groups", "Volunteers"] },
 ];
 ---
   <section class="rt" id="beyond" aria-label="Beyond the pickups">
@@ -13,7 +13,7 @@ const lanes = [
     </svg>
     <div class="rt-intro"><h2>Beyond the pickups</h2><p>Schools throw away more food than any of us could carry. So we're building a student coalition to change that.</p></div>
     {lanes.map((l, k) => (
-      <article class="rt-lane" data-ph={l.ph}>
+      <article class="rt-lane">
         <span class="rt-word" aria-hidden="true">{[...l.word].map((c) => <span class="rt-ch">{c}</span>)}</span>
         <span class="rt-k">The coalition, {k + 1} of 3</span>
         <h3>{l.title}</h3>
