@@ -373,62 +373,36 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
     gsap.fromTo($$('.rti-row', list), {y:40, opacity:0}, {y:0, opacity:1, stagger:.1, duration:1, ease:'expo.out', scrollTrigger:{trigger:list, start:'top 85%'}});
     return;
   }
-  const svg = $('.rt-svg', sec), path = $('.rt-ink', sec), ghost = $('.rt-ghost', sec), rider = $('.rt-rider', sec), ln = $$('.rt-lane', sec);
-  const TINT = ['#DCE7E4', '#EEDFD2', '#DDE8D6'], BASE = '#E7EBE3';
-  const nodes = ln.map(() => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('r', 7); c.setAttribute('class', 'rt-node'); svg.appendChild(c); return c; });
-  let at = [], L = 0;
-  const wordMid = l => { const w = $('.rt-word', l); return w.offsetTop + w.offsetHeight/2; };
-  const narrow = () => sec.clientWidth < 760;
-  /* the wide S crosses the page halfway between two stops, so each gap is sized to put that crossing below the
-     lane above it; the line never runs through text at any width. On phones it runs straight down the left edge. */
-  function space(){
-    /* the first curve (title to first stop) gets the same proportions as the rest, so it isn't squashed into a hook */
-    const W = sec.clientWidth;
-    if(narrow()){ /* phones: each crossing gets a gap tall enough for a full, unhurried S */
-      $('.rt-intro', sec).style.marginBottom = Math.round((W/2 - 12)*1.3) + 'px';
-      ln.forEach((l, k) => { if(k < ln.length - 1) l.style.marginBottom = Math.round(Math.max(innerHeight*.22, (W - 24)*.78)) + 'px'; });
-      return;
-    }
-    /* tightened (Mason 2026-11-29: the line ran a little long): smaller gaps, still clear of the text */
-    $('.rt-intro', sec).style.marginBottom = Math.max(innerHeight*.08, W*.25*.85 - wordMid(ln[0]) - 40) + 'px';
-    ln.forEach((l, k) => { if(k === ln.length - 1) return;
-      l.style.marginBottom = Math.max(innerHeight*.1, l.offsetHeight - wordMid(l) - wordMid(ln[k+1]) + 70) + 'px'; });
-  }
-  function draw(){
-    const W = sec.clientWidth, n = narrow(), intro = $('.rt-intro', sec), mid = W/2;
-    /* pts: [x, y, stop index or -1]. Desktop: one wide S per stop. Phones: the line runs down beside each lane
-       (left, right, left), crosses the page in an S through each gap, and starts and ends at the centre. */
-    const pts = [[mid, intro.offsetTop + intro.offsetHeight + 40, -1]];
-    ln.forEach((l, k) => { const y = l.offsetTop + wordMid(l), x = n ? (k % 2 === 0 ? 12 : W - 12) : (k % 2 === 0 ? W*.25 : W*.75);
-      if(n) pts.push([x, l.offsetTop - 8, -1]);
-      pts.push([x, y, k]); nodes[k].setAttribute('cx', x); nodes[k].setAttribute('cy', y);
-      if(n) pts.push([x, l.offsetTop + l.offsetHeight + 16, -1]); });
-    pts.push([mid, sec.clientHeight - 40, -1]);
-    let d = `M${pts[0][0]},${pts[0][1]}`; at = [];
-    for(let i = 1; i < pts.length; i++){ const [ax, ay] = pts[i-1], [bx, by, k] = pts[i], m = (by - ay)*.5; d += ` C${ax},${ay+m} ${bx},${by-m} ${bx},${by}`;
-      if(k >= 0){ path.setAttribute('d', d); at[k] = path.getTotalLength(); } }
-    path.setAttribute('d', d); ghost.setAttribute('d', d); L = path.getTotalLength(); path.style.strokeDasharray = L;
-  }
-  space(); ScrollTrigger.addEventListener('refreshInit', space);
-  draw();
-  const st = ScrollTrigger.create({trigger:sec, start:'top 55%', end:'bottom 75%', onRefresh: draw});
-  const stops = ln.map(l => { const w = $('.rt-word', l), ch = w.querySelectorAll('.rt-ch');
-    /* the light sits above the middle of the screen, so the shadow swings a little as the word scrolls past */
-    gsap.fromTo(w, {'--sx':'10px'}, {'--sx':'-10px', ease:'none', scrollTrigger:{trigger:l, start:'top bottom', end:'bottom top', scrub:true}});
-    return gsap.timeline({paused:true})
-      .fromTo(ch, {yPercent:115}, {yPercent:0, stagger:.045, duration:.8, ease:'power3.out'})
-      .fromTo([...l.children].slice(1), {y:24, opacity:0}, {y:0, opacity:1, stagger:.07, duration:.7, ease:'power2.out'}, .35)
-      .fromTo(w, {y:0, '--sy':'0px', '--sb':'0px', '--sa':0}, {y:-6, '--sy':'14px', '--sb':'16px', '--sa':.16, duration:1.1, ease:'power2.out'}, .6); });
-  const lit = ln.map(() => false);
-  gsap.ticker.add(() => {
-    const goal = L*(1 - st.progress), cur = parseFloat(path.style.strokeDashoffset), off = isNaN(cur) ? goal : cur + (goal - cur)*.12;
-    path.style.strokeDashoffset = off;
-    const drawn = L - off; let changed = false;
-    lit.forEach((was, k) => { const now = drawn >= at[k] - 2; if(now === was) return; lit[k] = now; changed = true;
-      nodes[k].classList.toggle('on', now); now ? stops[k].timeScale(1).play() : stops[k].timeScale(1.8).reverse(); });
-    if(changed){ const top = lit.lastIndexOf(true); gsap.to(sec, {backgroundColor: top < 0 ? BASE : TINT[top], duration:1.2, ease:'power2.out', overwrite:true}); }
-    const p = path.getPointAtLength(Math.max(0, drawn)); rider.setAttribute('cx', p.x); rider.setAttribute('cy', p.y); rider.setAttribute('opacity', drawn > 2 && drawn < L - 2 ? 1 : 0);
+  /* computers (Mason 2026-11-29): a scroll-driven index. The section holds still; the three hollow words sit stacked
+     like a table of contents. Scrolling opens one row at a time: it grows, its band takes that lane's tint and its
+     text comes in, while the other two shrink to thin strips. At the end all three settle back into the stack.
+     Same idea as the phone tap index, driven by scroll instead of taps. */
+  $('.rt-svg', sec).style.display = 'none';
+  const ln = $$('.rt-lane', sec), TINT = ['#DCE7E4', '#EEDFD2', '#DDE8D6'];
+  sec.classList.add('rt-x');
+  const rows = ln.map((l, k) => {
+    const w = $('.rt-word', l), txt = document.createElement('div'); txt.className = 'rtx-text';
+    [$('.rt-k', l), $('h3', l), $('p', l)].forEach(e => txt.appendChild(e)); l.appendChild(txt);
+    return {l, w, txt, a:0};
   });
+  const S = {a0:0, a1:0, a2:0};
+  function paint(){
+    const A = [S.a0, S.a1, S.a2], top = Math.max(...A);
+    rows.forEach((r, k) => { const a = A[k];
+      r.l.style.flexGrow = (1 + 4.2*a).toFixed(3);
+      r.w.style.transform = `scale(${(.4 + .6*a + .26*(1 - top)).toFixed(3)})`;
+      r.l.style.backgroundColor = a > .01 ? gsap.utils.interpolate('rgba(231,235,227,0)', TINT[k], a) : 'transparent';
+      r.txt.style.opacity = Math.max(0, (a - .45)/.55).toFixed(3); r.txt.style.transform = `translateY(${((1 - a)*24).toFixed(1)}px)`;
+      r.w.style.setProperty('--sy', (4 + 12*a).toFixed(1) + 'px'); r.w.style.setProperty('--sb', (4 + 14*a).toFixed(1) + 'px'); r.w.style.setProperty('--sa', (.06 + .14*a).toFixed(3));
+    });
+  }
+  paint();
+  const tl = gsap.timeline({defaults:{ease:'power2.inOut'}, onUpdate:paint, scrollTrigger:{trigger:sec, start:'top top', end:'+=320%', pin:true, scrub:1}});
+  tl.to({}, {duration:.4})
+    .to(S, {a0:1, duration:1}).to({}, {duration:.9})
+    .to(S, {a0:0, a1:1, duration:1}).to({}, {duration:.9})
+    .to(S, {a1:0, a2:1, duration:1}).to({}, {duration:.9})
+    .to(S, {a2:0, duration:1}).to({}, {duration:.4});
 })();
 
 /* who we work with: wires from each donor into FeedForward and out to each partner, with food beads flowing */
