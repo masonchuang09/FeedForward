@@ -96,25 +96,28 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
     Object.assign(cam, {...WIDE, draw:1, ignite:1, intro:0}); render(); skip.remove(); return; }
   gsap.registerPlugin(ScrollTrigger);
+  const upTo = i => Math.min(1, (i*GAP + 40)/LEN);   /* the laser reaching pane i, plus a hair past its node */
   const tl = gsap.timeline({defaults:{ease:'power2.inOut'},
     scrollTrigger:{trigger:sec, start:'top top', end:'+=1100%', pin:true, scrub:1.6}});
-  /* 1. (Mason 2026-11-29) a full-screen "Our story" with a glowing orb; it clears to the whole timeline seen head on with
-     no line; one point of light ignites and the laser shoots the whole length; the camera zooms in on April head on,
-     and only then starts moving around the panes in 3D */
+  /* 1. (Mason 2026-11-29) a full-screen "Our story"; it clears to the whole timeline nearly head on with only the dotted
+     path; one point of light ignites and a short burst of laser reaches the first moment; the camera zooms in on it head on,
+     and only then starts moving around the panes in 3D, following the laser */
   /* the title's letters rise out of a blur when the page opens */
   gsap.fromTo(chars, {yPercent:70, opacity:0, filter:'blur(14px)'}, {yPercent:0, opacity:1, filter:'blur(0px)', duration:1.4, stagger:.06, ease:'expo.out', delay:.25});
   tl.to(cam, {intro:0, duration:1, ease:'power2.in'}, .2)
     .to(cam, {ignite:1, duration:.5, ease:'power2.out'}, 1.3)
-    /* the laser runs out decelerating, lighting each moment as it passes, while the camera keeps drifting in */
-    .to(cam, {draw:1, duration:1.6, ease:'power2.out'}, 1.65)
+    .to(cam, {draw:upTo(0), duration:.5, ease:'power2.out'}, 1.65)
     .to(cam, {dist:Math.round(LEN*.6), yaw:-3, pitch:4, duration:1.9, ease:'sine.inOut'}, 1.2)
     .to(cam, {tx:X0, ty:-430, tz:0, yaw:0, pitch:0, dist:1150, duration:2.2, ease:'sine.inOut'}, '>+.25');
   /* 2. the flight: glide to each event, alternating sides and heights like a drone weaving past exhibits */
   EV.forEach((e, i) => { const up = i % 2 === 0; if(!i) return;
     /* each move starts before the last one fully settles, so the camera glides through instead of stopping and starting */
-    tl.to(cam, {tx:X0 + i*GAP, ty:up ? -420 : 270, tz:panes[i].z + 30, yaw:up ? -36 : 32, pitch:up ? 13 : -10, dist:1000, duration:1.7, ease:'sine.inOut'}, '-=.35'); });
+    tl.to(cam, {tx:X0 + i*GAP, ty:up ? -420 : 270, tz:panes[i].z + 30, yaw:up ? -36 : 32, pitch:up ? 13 : -10, dist:1000, duration:1.7, ease:'sine.inOut'}, '-=.35');
+    /* pane by pane (Mason's pick over one full sweep): the laser leads the camera, reaching each moment just before the camera settles on it */
+    tl.to(cam, {draw:upTo(i), duration:1.2, ease:'power1.inOut'}, '<'); });
   /* 3. the pull back over the whole line */
   tl.to(cam, {...WIDE, dist:Math.round(LEN*.8), duration:2.6, ease:'sine.inOut'}, '-=.35');
+  tl.to(cam, {draw:1, duration:1.2, ease:'power2.out'}, '<');   /* the whole line lit at once is the closing payoff */
   /* 4. the ending: the camera follows the line past Next into the dark until it ends in a point of light, and that's where you come in */
   tl.to(cam, {tx:TIPX, ty:-40, tz:0, yaw:-28, pitch:8, dist:1500, duration:2.6, ease:'sine.inOut'})
     .to(cam, {tail:1, duration:2.3, ease:'power1.inOut'}, '<+.3')
