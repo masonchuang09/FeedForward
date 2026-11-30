@@ -58,6 +58,11 @@ const PAL = {
   paper:   [[.986,.988,.976],[.87,.906,.862],[.616,.744,.66],[.946,.966,.936]]
 };
 const lerp=(a,b,t)=>a+(b-a)*t;
+/* Physical work's marble, a bit lighter (Mason 2026-11-29): the greens and blues keep most of their color, the warm
+   brown-red Recover step is toned down hard, and the darks lift a little so it isn't as heavy */
+const soften = (P, sat, lift) => P.map(c => { const g = .3*c[0] + .59*c[1] + .11*c[2]; return c.map(v => lerp(v, g, sat)*(1 - lift) + lift*.55); });
+PAL.recover = soften(PAL.recover, .55, .22);
+['intro', 'pack', 'deliver'].forEach(k => PAL[k] = soften(PAL[k], .12, .14));
 const mixPal=(A,B,t)=>A.map((c,i)=>c.map((v,j)=>lerp(v,B[i][j],t)));
 let hzProg = 0;
 function makeShader(c, palFn, scrollFn, activeFn, vig, speed){
@@ -114,7 +119,7 @@ if($('#gl0')) makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < $(
   const c = $('#gl2'); if(!c) return; let on = false;
   new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe($('.hz'));
   const seq = [PAL.intro, PAL.recover, PAL.pack, PAL.deliver];
-  makeShader(c, () => { const x = hzProg*(seq.length-1); const i = Math.min(seq.length-2, Math.floor(x)); return mixPal(seq[i], seq[i+1], gsap.utils ? gsap.utils.clamp(0,1,x-i) : x-i); }, () => hzProg, () => on);
+  makeShader(c, () => { const x = hzProg*(seq.length-1); const i = Math.min(seq.length-2, Math.floor(x)); return mixPal(seq[i], seq[i+1], gsap.utils ? gsap.utils.clamp(0,1,x-i) : x-i); }, () => hzProg, () => on, .32);   /* lighter vignette too */
 })();
 
 /* cursor + magnetic buttons */
@@ -278,8 +283,8 @@ ScrollTrigger.create({onUpdate(self){
 }
 
 /* pinned horizontal process */
-const track = $('.track');
-if(track){
+const track = $('.hz .track');
+if(track && innerWidth < 760){   /* computers: Physical work's steps live in the opening now */
 /* phones: a native swipe carousel instead of a pin (a vertical swipe driving a sideways slide never feels right
    under a thumb). The track scrolls sideways with CSS snap, the shader follows the swipe, each step's photo and
    text play in as it lands, and a small hint shows it swipes until the first swipe. */
@@ -373,36 +378,34 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
     gsap.fromTo($$('.rti-row', list), {y:40, opacity:0}, {y:0, opacity:1, stagger:.1, duration:1, ease:'expo.out', scrollTrigger:{trigger:list, start:'top 85%'}});
     return;
   }
-  /* computers (Mason 2026-11-29): a scroll-driven index. The section holds still; the three hollow words sit stacked
-     like a table of contents. Scrolling opens one row at a time: it grows, its band takes that lane's tint and its
-     text comes in, while the other two shrink to thin strips. At the end all three settle back into the stack.
-     Same idea as the phone tap index, driven by scroll instead of taps. */
-  $('.rt-svg', sec).style.display = 'none';
-  const ln = $$('.rt-lane', sec), TINT = ['#DCE7E4', '#EEDFD2', '#DDE8D6'];
-  sec.classList.add('rt-x');
-  const rows = ln.map((l, k) => {
-    const w = $('.rt-word', l), txt = document.createElement('div'); txt.className = 'rtx-text';
-    [$('.rt-k', l), $('h3', l), $('p', l)].forEach(e => txt.appendChild(e)); l.appendChild(txt);
-    return {l, w, txt, a:0};
+  /* computers (Mason 2026-11-29): Beyond the pickups is the sideways marble scroll now (Physical work's steps moved into
+     the opening). A divider panel with the intro line, then one panel per lane, each with its hollow word rising up off
+     the ground as it slides in. The marble behind shifts color per lane (ink, teal, a toned-down warm, green). */
+  const lanes = $$('.rt-lane', sec).map((l, k) => ({w:$('.rt-word', l).cloneNode(true), h:$('h3', l).textContent, t:$('p', l).textContent, k}));
+  sec.classList.add('rt-h');
+  const cv = document.createElement('canvas'); cv.className = 'rt-gl'; cv.setAttribute('aria-hidden', 'true');
+  const trk = document.createElement('div'); trk.className = 'track rt-track';
+  const div = document.createElement('div'); div.className = 'panel intro divider wrap';
+  const dh = document.createElement('h2'); dh.textContent = $('.rt-intro h2', sec).textContent;
+  const dp = document.createElement('p'); dp.textContent = $('.rt-intro p', sec).textContent; div.append(dh, dp); trk.appendChild(div);
+  lanes.forEach(l => {
+    const pn = document.createElement('article'); pn.className = 'panel lane';
+    const k = document.createElement('span'); k.className = 'kicker'; k.textContent = 'The coalition, ' + (l.k + 1) + ' of 3';
+    const h = document.createElement('h3'), d = document.createElement('p'); h.textContent = l.h; d.className = 'd'; d.textContent = l.t;
+    pn.append(k, l.w, h, d); trk.appendChild(pn);
   });
-  const S = {a0:0, a1:0, a2:0};
-  function paint(){
-    const A = [S.a0, S.a1, S.a2], top = Math.max(...A);
-    rows.forEach((r, k) => { const a = A[k];
-      r.l.style.flexGrow = (1 + 4.2*a).toFixed(3);
-      r.w.style.transform = `scale(${(.4 + .6*a + .26*(1 - top)).toFixed(3)})`;
-      r.l.style.backgroundColor = a > .01 ? gsap.utils.interpolate('rgba(231,235,227,0)', TINT[k], a) : 'transparent';
-      r.txt.style.opacity = Math.max(0, (a - .45)/.55).toFixed(3); r.txt.style.transform = `translateY(${((1 - a)*24).toFixed(1)}px)`;
-      r.w.style.setProperty('--sy', (4 + 12*a).toFixed(1) + 'px'); r.w.style.setProperty('--sb', (4 + 14*a).toFixed(1) + 'px'); r.w.style.setProperty('--sa', (.06 + .14*a).toFixed(3));
-    });
-  }
-  paint();
-  const tl = gsap.timeline({defaults:{ease:'power2.inOut'}, onUpdate:paint, scrollTrigger:{trigger:sec, start:'top top', end:'+=320%', pin:true, scrub:1}});
-  tl.to({}, {duration:.4})
-    .to(S, {a0:1, duration:1}).to({}, {duration:.9})
-    .to(S, {a0:0, a1:1, duration:1}).to({}, {duration:.9})
-    .to(S, {a1:0, a2:1, duration:1}).to({}, {duration:.9})
-    .to(S, {a2:0, duration:1}).to({}, {duration:.4});
+  sec.append(cv, trk);
+  let prog = 0, seen = false;
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(sec);
+  const SEQ = [PAL.ink, PAL.schools, soften(PAL.policy, .5, .2), PAL.commune];
+  makeShader(cv, () => { const x = prog*(SEQ.length - 1), i = Math.min(SEQ.length - 2, Math.floor(x)); return mixPal(SEQ[i], SEQ[i + 1], gsap.utils.clamp(0, 1, x - i)); }, () => prog, () => seen, .32);
+  const slide = gsap.to(trk, {x:() => -(trk.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:sec, pin:true, scrub:1, end:() => '+=' + (trk.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ prog = self.progress; }}});
+  $$('.panel.lane', trk).forEach(pn => {
+    const w = $('.rt-word', pn);
+    /* the hollow word rises up off the ground as its panel slides in, slow, with its shadow growing */
+    gsap.fromTo(w, {transformOrigin:'50% 100%', rotationX:84, '--sy':'1px', '--sb':'1px', '--sa':.04}, {rotationX:0, '--sy':'14px', '--sb':'16px', '--sa':.2, ease:'power2.out', scrollTrigger:{trigger:pn, containerAnimation:slide, start:'left 92%', end:'left 30%', scrub:true}});
+    gsap.from(pn.querySelectorAll('.kicker, h3, .d'), {y:60, opacity:0, stagger:.08, ease:'power3.out', scrollTrigger:{trigger:pn, containerAnimation:slide, start:'left 65%', end:'left 30%', scrub:true}});
+  });
 })();
 
 /* who we work with: wires from each donor into FeedForward and out to each partner, with food beads flowing */

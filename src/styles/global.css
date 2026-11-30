@@ -589,7 +589,8 @@ main > *:not(.hero){position:relative;z-index:1}
 /* the traveling-plate opening on computers (opening.js). Phones keep the photo reveal and the statement. */
 .op,.op-shadow{display:none}
 @media (min-width:760px){
-  .hero2{height:620vh}
+  .hero2{height:880vh}
+  .hz{display:none}   /* computers: Physical work's steps live in the opening */
   .mosaic,.mosaic-cap,.statement{display:none}
   .lock{perspective:1400px}
   .opv{position:absolute;inset:0;z-index:2;perspective:1400px;pointer-events:none}
@@ -599,9 +600,13 @@ main > *:not(.hero){position:relative;z-index:1}
   .oplate .mark{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
   .op{display:block;position:absolute;inset:0;z-index:1;perspective:1400px;pointer-events:none}
   .op-stop{position:absolute;inset:0;transform-style:preserve-3d}
-  .op-card,.op-line{opacity:0}   /* hidden until opening.js lays them out, so nothing flashes on load */
-  .op-line{position:absolute;margin:0;max-width:10ch;font-family:var(--display);font-weight:500;font-size:clamp(48px,5.4vw,100px);line-height:.95;letter-spacing:-.035em;font-variation-settings:'wdth' 80;color:var(--ink)}
-  .op-stop[data-side="0"] .op-line{max-width:22ch;font-size:clamp(34px,3.4vw,60px)}
+  .op-card,.op-line,.op-mission{opacity:0}
+  .op-mission{position:absolute;left:50%;top:68%;width:min(56vw,820px);margin:0;text-align:center;font-family:var(--display);font-weight:500;font-size:clamp(24px,2.3vw,40px);line-height:1.12;letter-spacing:-.02em;font-variation-settings:'wdth' 85;color:var(--ink)}   /* hidden until opening.js lays them out, so nothing flashes on load */
+  .op-line{position:absolute;margin:0;width:min(34vw,520px);color:var(--ink)}
+  .op-n{display:block;font-family:var(--display);font-weight:200;font-size:clamp(56px,5.4vw,100px);line-height:.85;letter-spacing:-.04em;font-variation-settings:'wdth' 75;color:rgba(11,23,18,.5)}
+  .op-line h3{margin:6px 0 0;font-family:var(--display);font-weight:600;font-size:clamp(48px,5vw,92px);line-height:.9;letter-spacing:-.035em;font-variation-settings:'wdth' 80}
+  .op-line p{margin:14px 0 0;max-width:36ch;font-size:clamp(16px,1.25vw,19px);line-height:1.45;color:#33413A}
+  .op-stop[data-side="0"] .op-line{width:auto;max-width:22ch;font-family:var(--display);font-weight:500;font-size:clamp(34px,3.4vw,60px);line-height:.95;letter-spacing:-.035em;font-variation-settings:'wdth' 80}
   .op-card{position:absolute;margin:0;width:clamp(180px,15vw,280px);aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#cfd8cc;box-shadow:0 40px 70px -34px rgba(11,23,18,.6),0 10px 24px -16px rgba(11,23,18,.4)}
   .op-card img{display:block;width:100%;height:100%;object-fit:cover}
   .op-shadow{display:block;position:absolute;z-index:1;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(11,23,18,.4),rgba(11,23,18,0));opacity:0;pointer-events:none}
@@ -609,19 +614,17 @@ main > *:not(.hero){position:relative;z-index:1}
 @media (min-width:760px) and (prefers-reduced-motion: reduce){.hero2{height:100vh}.op,.op-shadow{display:none}.statement{display:block}}
 /* phones: the delivery photo in Physical work keeps the volunteer's head in the taller crop */
 @media (max-width:759px){.hz img[src$="pickup.jpg"]{object-position:50% 0% !important}}
-/* Beyond the pickups on computers (Mason 2026-11-29): a pinned, scroll-driven index of the three hollow words (main.js).
-   Tried and dropped first: the S line, words folding up as signs, taped paper cards. */
+/* Beyond the pickups on computers (Mason 2026-11-29): the sideways marble scroll, built by main.js from the lanes.
+   Tried and dropped before it: the S line, folding signs, taped paper cards, a pinned index. */
 @media (min-width:760px){
-  .rt.rt-x{height:100vh;height:100svh;box-sizing:border-box;display:flex;flex-direction:column;padding:clamp(84px,11vh,120px) var(--gutR) clamp(24px,4vh,48px) var(--gut)}
-  .rt.rt-x .rt-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;text-align:left;margin:0 0 clamp(14px,2.4vh,28px)}
-  .rt.rt-x .rt-intro h2{font-size:clamp(44px,5vw,88px)}
-  .rt.rt-x .rt-intro p{margin:0;max-width:46ch;text-wrap:balance;font-size:clamp(15px,1.15vw,18px);text-align:right}
-  .rt.rt-x .rt-lane,.rt.rt-x .rt-lane:nth-of-type(odd){flex:1 1 0;min-height:0;width:auto;margin:0 !important;display:flex;align-items:center;justify-content:space-between;gap:40px;padding:0 clamp(16px,2vw,32px);border-top:1px solid rgba(11,23,18,.16);overflow:hidden;perspective:none;max-width:none}
-  .rt.rt-x .rt-lane:last-of-type{border-bottom:1px solid rgba(11,23,18,.16)}
-  .rt.rt-x .rt-word{flex:none;margin:0;overflow:visible;transform-origin:0 50%;font-size:min(12vw,23vh);line-height:1.05;will-change:transform}
-  .rt.rt-x .rtx-text{flex:0 1 440px;will-change:transform,opacity}
-  .rt.rt-x .rt-tags{display:none}
-  .rt.rt-x .rt-k{margin-bottom:10px}
-  .rt.rt-x .rt-lane h3{font-size:clamp(26px,2.4vw,40px)}
-  .rt.rt-x .rt-lane p{margin-top:12px;max-width:40ch;font-size:clamp(15px,1.15vw,18px)}
+  .rt.rt-h{height:100vh;height:100svh;padding:0;overflow:hidden;background:var(--night);color:var(--chalk)}
+  .rt.rt-h > :not(.rt-gl):not(.rt-track){display:none}
+  .rt.rt-h .rt-gl{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0a1a14}
+  .rt.rt-h .rt-track{position:relative;z-index:1}
+  .rt.rt-h .panel.divider h2{font-family:var(--display);font-weight:500;font-size:clamp(56px,7vw,124px);line-height:.9;letter-spacing:-.04em;margin:0;font-variation-settings:'wdth' 78}
+  .rt.rt-h .panel.divider p{color:var(--dim);max-width:34ch;margin:28px 0 0;font-size:clamp(17px,1.35vw,20px)}
+  .rt.rt-h .panel.lane{perspective:1100px;perspective-origin:50% -30%}
+  .rt.rt-h .panel.lane .rt-word{font-size:clamp(80px,10vw,180px);margin:0 0 28px;overflow:visible;will-change:transform}
+  .rt.rt-h .panel.lane .rt-ch{display:inline}
+  .rt.rt-h .panel.lane h3{font-size:clamp(34px,3.6vw,60px)}
 }

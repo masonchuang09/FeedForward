@@ -15,4 +15,4 @@ const cur = (p) => (p === page ? "page" : undefined);
 <!-- the site's tab bar, on screen at all times so nobody misses that there are more pages: centered at the top on
      computers, floating at the bottom on phones like an app's tab bar. The pill sits under the current page. -->
 <nav class="tabs show" aria-label="Pages"><span class="pill" aria-hidden="true"></span>{tabs.map(([h, k, t]) => <a href={h} class={k === page ? "on" : undefined} aria-current={cur(k)}>{t}</a>)}</nav>
-{page === "home" && <nav class="jump" aria-label="On this page"><a href="#how" data-t="how"><span>Our work</span><i></i></a><a href="#beyond" data-t="beyond"><span>Coalition</span><i></i></a><a href="#numbers" data-t="numbers"><span>Impact</span><i></i></a><a href="#join" data-t="join"><span>Keep exploring</span><i></i></a></nav>}
+{page === "home" && <nav class="jump" aria-label="On this page"><a href="#work" data-t="work"><span>Our work</span><i></i></a><a href="#beyond" data-t="beyond"><span>Coalition</span><i></i></a><a href="#numbers" data-t="numbers"><span>Impact</span><i></i></a><a href="#join" data-t="join"><span>Keep exploring</span><i></i></a></nav>}

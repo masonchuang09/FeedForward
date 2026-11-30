@@ -34,7 +34,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
       const side = +st.dataset.side, line = st.querySelector('.op-line'), cards = [...st.querySelectorAll('.op-card')];
       if(side){
         const cx = side*W*.2;
-        Object.assign(line.style, {left:(W/2 + cx - W*.17) + 'px', top:(H*.13) + 'px', textAlign:'left'});
+        Object.assign(line.style, {left:(W/2 + cx - W*.17) + 'px', top:(H*.1) + 'px', textAlign:'left'});
         const spots = [[-.12, .02, 40, -6], [.02, .08, -90, 4], [.14, 0, 10, 7]];
         cards.forEach((c, i) => (c.dataset.z = spots[i][2], gsap.set(c, {left:W/2 + cx + spots[i][0]*W*side, top:H*.64 + spots[i][1]*H, xPercent:-50, yPercent:-50, rotation:spots[i][3]*side, z:spots[i][2]})));
       } else Object.assign(line.style, {left:'50%', top:(H*.69) + 'px', transform:'translateX(-50%)', textAlign:'center'});
@@ -74,20 +74,28 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
       .to(orbit, {opacity:0, duration:.4}, 0)
       .to(P, {go:1, duration:.01}, 0)
       .to(P, {s:1.35, rx:20, x:0, y:-H*.03, live:1, duration:1}, 0);
-    /* 2. it glides left and turns toward the first stop; bagels, the cafeteria crew and the carts fly in */
-    tl.to(P, {x:-W*.27, y:H*.02, s:1.75, rx:8, ry:30, rz:-10, duration:1.5}, 1);
-    lineIn(stops[0], 1.7); cardsIn(stops[0], 1.8, 1);
-    /* 3. it spins across to the right as those fly past; the deliveries come in on the left */
-    cardsOut(stops[0], 3.7, 1); lineOut(stops[0], 3.7);
-    tl.to(P, {x:W*.27, y:H*.01, ry:-330, rz:10, rx:6, duration:1.6}, 3.8);
-    lineIn(stops[1], 4.6); cardsIn(stops[1], 4.7, -1);
-    /* 4. it comes to the middle, bigger, turning to face you, for the last line */
-    cardsOut(stops[1], 6.6, -1); lineOut(stops[1], 6.6);
-    tl.to(P, {x:0, y:-H*.11, s:2.05, ry:0, rz:0, rx:10, duration:1.6}, 6.7);
-    lineIn(stops[2], 7.6);
-    /* 5. it tips over and drops away into the marquee */
-    lineOut(stops[2], 9.2);
-    tl.to(P, {rx:84, s:.55, y:H*.62, duration:1.4, ease:'power2.in'}, 9.2).to(P, {o:0, duration:.4}, 10.2).to({}, {duration:.3});
+    /* 1b. while the plate floats in the middle, the mission line: what FeedForward is, before the steps (Mason 2026-11-30) */
+    const mission = op.querySelector('.op-mission');
+    gsap.set(mission, {xPercent:-50, opacity:0, y:24});
+    tl.to(mission, {opacity:1, y:0, duration:.7, ease:'power3.out'}, .6).to(mission, {opacity:0, y:-24, duration:.5, ease:'power2.in'}, 2.2);
+    /* 2. 01 Recover: it glides left and turns toward the first step; the bagels, the Bruegger's pickup and the cafeteria crew fly in */
+    tl.to(P, {x:-W*.27, y:H*.02, s:1.75, rx:8, ry:30, rz:-10, duration:1.5}, 2.4);
+    lineIn(stops[0], 3.1); cardsIn(stops[0], 3.2, 1);
+    /* 3. 02 Package: it spins across to the right as those fly past */
+    cardsOut(stops[0], 5.1, 1); lineOut(stops[0], 5.1);
+    tl.to(P, {x:W*.27, y:H*.01, ry:-330, rz:10, rx:6, duration:1.6}, 5.2);
+    lineIn(stops[1], 6.0); cardsIn(stops[1], 6.1, -1);
+    /* 4. 03 Deliver: it spins back to the left */
+    cardsOut(stops[1], 8.0, -1); lineOut(stops[1], 8.0);
+    tl.to(P, {x:-W*.27, y:H*.02, ry:-690, rz:-10, rx:8, duration:1.6}, 8.1);
+    lineIn(stops[2], 8.9); cardsIn(stops[2], 9.0, 1);
+    /* 5. it comes to the middle, biggest, facing you, for the line that leads into the coalition */
+    cardsOut(stops[2], 10.9, 1); lineOut(stops[2], 10.9);
+    tl.to(P, {x:0, y:-H*.11, s:2.05, ry:-720, rz:0, rx:10, duration:1.6}, 11.0);
+    lineIn(stops[3], 11.8);
+    /* 6. it tips over and drops away into the marquee */
+    lineOut(stops[3], 13.4);
+    tl.to(P, {rx:84, s:.55, y:H*.62, duration:1.4, ease:'power2.in'}, 13.4).to(P, {o:0, duration:.4}, 14.4).to({}, {duration:.3});
     ScrollTrigger.refresh(); run();
   }
   const intro = window.__intro;
