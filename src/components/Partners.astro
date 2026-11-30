@@ -1,10 +1,29 @@
+---
+/* Partners (Mason 2026-11-29): three sources with their pickup days, three destinations, and the one number we can use.
+   This markup is the phone version and the data the computer flight (src/scripts/partners.js) is built from. */
+const src = [
+  { name: "Bruegger's Bagels", logo: "/img/logos/logo-brueggers.webp", day: "Pickups on Sundays", photo: "/img/brueggers-pickup.webp", pos: "50% 30%" },
+  { name: "New York Bagel and Deli", logo: "/img/logos/logo-nybd.png", day: "Pickups on Saturdays" },
+  { name: "Cary Academy cafeteria", mono: "CA", note: "with SAGE Dining Services", day: "Pickups vary", photo: "/img/cafeteria-team.webp", pos: "50% 45%" },
+];
+const dst = [
+  { name: "NeighborUp Cary", logo: "/img/logos/logo-neighborup.png", photo: "/img/pickup.jpg", pos: "50% 30%" },
+  { name: "Mama Edna's", mono: "ME", photo: "/img/trunk2.jpg", pos: "78% 40%" },
+  { name: "Urban Ministries", logo: "/img/logos/logo-um.webp" },
+];
+const node = (p) => ({ "data-photo": p.photo, "data-pos": p.pos, "data-day": p.day });
+---
   <section class="flowsec wrap" id="partners" aria-label="Who we work with">
     <h2>Who we work with</h2>
     <p class="lede">Surplus comes in from local kitchens and goes straight back out to partners who feed people.</p>
     <div class="flow">
       <svg class="wires" aria-hidden="true"></svg>
-      <div class="fcol src"><h3>Food comes from</h3><ul><li class="fnode"><span class="fl"><img src="/img/logos/logo-brueggers.webp" alt=""></span><span class="fn">Bruegger's Bagels</span></li><li class="fnode"><span class="fl"><img src="/img/logos/logo-nybd.png" alt=""></span><span class="fn">New York Bagel and Deli</span></li><li class="fnode"><span class="fl mono">CA</span><span class="fn">Cary Academy cafeteria<small>with SAGE Dining Services</small></span></li></ul></div>
-      <div class="hub"><img src="/img/logo.svg" alt="FeedForward"><span>FeedForward</span></div>
-      <div class="fcol dst"><h3>Food goes to</h3><ul><li class="fnode"><span class="fl"><img src="/img/logos/logo-neighborup.png" alt=""></span><span class="fn">NeighborUp Cary</span></li><li class="fnode"><span class="fl mono">ME</span><span class="fn">Mama Edna's</span></li><li class="fnode"><span class="fl"><img src="/img/logos/logo-um.webp" alt=""></span><span class="fn">Urban Ministries</span></li><li class="fnode"><span class="fl"><img src="/img/logos/logo-whiteoak.jpg" alt=""></span><span class="fn">White Oak Foundation</span></li></ul></div>
+      <div class="fcol src"><h3>Food comes from</h3><ul>{src.map((p) => (
+        <li class="fnode" {...node(p)}>{p.logo ? <span class="fl"><img src={p.logo} alt="" /></span> : <span class="fl mono">{p.mono}</span>}<span class="fn">{p.name}{p.note && <small>{p.note}</small>}<small class="day">{p.day}</small></span></li>
+      ))}</ul></div>
+      <div class="hub"><img src="/img/logo.svg" alt="FeedForward" /><span>FeedForward<small class="pstat">2,000+ lbs of bagels donated by Bruegger's and New York Bagel and Deli</small></span></div>
+      <div class="fcol dst"><h3>Food goes to</h3><ul>{dst.map((p) => (
+        <li class="fnode" {...node(p)}>{p.logo ? <span class="fl"><img src={p.logo} alt="" /></span> : <span class="fl mono">{p.mono}</span>}<span class="fn">{p.name}</span></li>
+      ))}</ul></div>
     </div>
   </section>

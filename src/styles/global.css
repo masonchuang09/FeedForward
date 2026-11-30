@@ -580,3 +580,8 @@ main > *:not(.hero){position:relative;z-index:1}
 .join2 .down{display:none}
 @media (max-width:900px){.join2 .xcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:759px){.join2 .up{display:none}.join2 .down{display:inline}.xcard{aspect-ratio:4/5}.xcard .xt{font-size:22px;bottom:40px;left:14px;right:14px}.xcard .xs{left:14px;right:14px;bottom:14px;font-size:12px}.join2 .xcards{gap:10px}}
+
+/* Partners on phones: the pickup day under each source, the bagel number under FeedForward, three destinations */
+.fn small.day{color:var(--ink);font-weight:500}
+.hub .pstat{display:block;width:230px;margin:10px auto 0;white-space:normal;font-size:13px;line-height:1.35;color:var(--ink);font-weight:500}
+@media (max-width:860px){.fcol.dst ul{grid-template-columns:repeat(3,minmax(0,1fr))}.fcol.dst h3{margin-top:150px}}

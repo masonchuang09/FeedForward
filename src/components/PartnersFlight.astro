@@ -1,0 +1,46 @@
+  <!-- Partners on computers: "follow the food". A light 3D space (Our story stays the only dark room): the three sources on
+       the left, FeedForward in the middle, the three destinations on the right, joined by ink lines. The camera follows one
+       load of food from source to plate to destination, then pulls back to the whole network. Built by partners.js from the
+       Partners markup; phones get that markup instead. -->
+  <section class="pfly" id="flow" aria-label="Who we work with">
+    <div class="view"><div class="world"></div></div>
+    <div class="pf-intro"><h2 aria-label="Who we work with"><span class="hl" aria-hidden="true">Who we</span> <span class="hr" aria-hidden="true">work with</span></h2><i class="pf-line" aria-hidden="true"></i><p>Follow the food: where it comes from, and where it goes.</p></div>
+    <button class="skip" type="button">Skip</button>
+  </section>
+<style is:global>
+.pfly{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--chalk);color:var(--ink)}
+.pfly .view{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 50%}
+.pfly .world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.pfly .world *{transform-style:preserve-3d}
+.pfly .o{position:absolute;left:0;top:0}
+.pfly svg.pwires{overflow:visible}
+.pfly .pw{fill:none;stroke:rgba(11,23,18,.75);stroke-width:2.4;stroke-linecap:round}
+.pfly .pwg{fill:none;stroke:rgba(11,23,18,.16);stroke-width:1.4;stroke-dasharray:2 10;stroke-linecap:round}
+.pfly .bead{fill:var(--kraft)}
+.pfly .pp{width:440px;margin-left:-220px;padding:16px 16px 20px;box-sizing:border-box;border-radius:16px;background:#F6F8F4;border:1px solid rgba(11,23,18,.08);box-shadow:0 40px 80px -40px rgba(11,23,18,.45),0 12px 28px -18px rgba(11,23,18,.3)}
+.pfly .pp .pk{display:block;margin:2px 4px 12px;font-size:13px;color:#4A574F}
+.pfly .pp figure{margin:0;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#dfe5dc}
+.pfly .pp figure img{width:100%;height:100%;object-fit:cover;display:block}
+.pfly .pp .big{aspect-ratio:4/3;border-radius:10px;background:#fff;display:grid;place-items:center}
+.pfly .pp .big img{width:52%;height:52%;object-fit:contain}
+.pfly .pp .prow{display:flex;align-items:center;gap:14px;margin:16px 4px 0}
+.pfly .pp .pl{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;border:1px solid rgba(11,23,18,.08);display:grid;place-items:center;overflow:hidden;font-family:var(--display);font-weight:700;font-size:17px;color:var(--chalk)}
+.pfly .pp .pl img{width:84%;height:84%;object-fit:contain}
+.pfly .pp .pl.mono{background:#16362B;border:0}
+.pfly .pp b{display:block;font-family:var(--display);font-weight:600;font-size:30px;line-height:1;letter-spacing:-.02em;font-variation-settings:'wdth' 82}
+.pfly .pp .pd{display:block;margin-top:7px;font-size:17px;font-weight:500;color:#2F6B4E}
+.pfly .phub{width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%}
+.pfly .phub img{width:100%;height:100%;display:block;filter:drop-shadow(0 30px 40px rgba(11,23,18,.3))}
+.pfly .pstat3{width:520px;margin-left:-260px;text-align:center}
+.pfly .pstat3 strong{display:block;font-family:var(--display);font-weight:500;font-size:96px;line-height:.9;letter-spacing:-.04em;font-variation-settings:'wdth' 78}
+.pfly .pstat3 span{display:block;margin-top:12px;font-size:24px;line-height:1.3;color:#33413A}
+.pfly .pf-intro{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.pfly .pf-intro h2{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(90px,11vw,190px);line-height:.88;letter-spacing:-.045em;font-variation-settings:'wdth' 78}
+.pfly .pf-intro .hl,.pfly .pf-intro .hr{display:inline-block;will-change:transform}
+.pfly .pf-line{display:block;width:min(56vw,880px);height:2px;margin-top:26px;border-radius:2px;background:var(--ink);transform-origin:0 50%}
+.pfly .pf-intro p{margin:24px 0 0;font-size:clamp(17px,1.4vw,21px);color:#4A574F}
+.pfly .skip{position:absolute;z-index:5;right:var(--gutR);bottom:max(28px, env(safe-area-inset-bottom,0px));padding:8px 14px;border-radius:999px;border:1px solid rgba(11,23,18,.2);background:none;font:inherit;font-size:13px;color:#4A574F;cursor:pointer}
+.pfly .skip:hover{color:var(--ink);border-color:rgba(11,23,18,.45)}
+@media (max-width:759px){.pfly{display:none}}
+@media (min-width:760px){main:has(.pfly) .flowsec{display:none}}
+</style>

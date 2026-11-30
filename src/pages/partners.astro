@@ -1,16 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
 import SiteChrome from "../components/SiteChrome.astro";
+import PartnersFlight from "../components/PartnersFlight.astro";
 import Partners from "../components/Partners.astro";
 import Footer from "../components/Footer.astro";
 ---
 <Base title="Partners | FeedForward">
   <SiteChrome page="partners" />
   <main id="top">
+    <PartnersFlight />
     <Partners />
     <Footer />
   </main>
   <script>
     import "../scripts/main.js";
+    import "../scripts/partners.js";
   </script>
 </Base>
