@@ -109,7 +109,7 @@ function makeShader(c, palFn, scrollFn, activeFn, vig, speed){
   }
   requestAnimationFrame(frame);
 }
-if($('#gl0')) makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < innerHeight*1.4, .12, .6);
+if($('#gl0')) makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < $('.hero2').offsetHeight, .12, .6);
 (function(){
   const c = $('#gl2'); if(!c) return; let on = false;
   new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe($('.hz'));
@@ -210,17 +210,22 @@ intro.to(counter, {v:100, duration:1.3, ease:'power2.inOut', onUpdate(){ $('#loa
 
 /* cover B idle motion: disc and words drift against the pointer */
 (function(){
-  const dx = gsap.quickTo('.disc', 'x', {duration:1.2, ease:'power3'}), dy = gsap.quickTo('.disc', 'y', {duration:1.2, ease:'power3'});
+  /* on computers the plate belongs to the traveling-plate opening (opening.js), so only the words drift there */
+  const desk = innerWidth >= 760;
+  const dx = desk ? null : gsap.quickTo('.disc', 'x', {duration:1.2, ease:'power3'}), dy = desk ? null : gsap.quickTo('.disc', 'y', {duration:1.2, ease:'power3'});
   const wx = gsap.quickTo('.lw', 'x', {duration:1.6, ease:'power3'}), wy = gsap.quickTo('.lw', 'y', {duration:1.6, ease:'power3'});
   addEventListener('pointermove', e => {
     if(scrollY > innerHeight*.3) return;
     const nx = e.clientX/innerWidth - .5, ny = e.clientY/innerHeight - .5;
-    dx(nx*28); dy(ny*22); wx(-nx*14); wy(-ny*8);
+    if(dx){ dx(nx*28); dy(ny*22); } wx(-nx*14); wy(-ny*8);
   });
 })();
 
-/* cover B: words part, the logo disc becomes a window, the window opens onto the photos */
+/* cover B: words part, the logo disc becomes a window, the window opens onto the photos (phones only now;
+   computers get the traveling-plate opening in opening.js, which takes the intro timeline from here) */
+window.__intro = intro;
 (function(){
+  if(innerWidth >= 760) return;
   const disc = $('.disc'), mosaic = $('.mosaic');
   let cx = innerWidth/2, cy = innerHeight/2, r0 = 80, r1 = 1200;
   function measure(){
@@ -384,9 +389,10 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
       ln.forEach((l, k) => { if(k < ln.length - 1) l.style.marginBottom = Math.round(Math.max(innerHeight*.22, (W - 24)*.78)) + 'px'; });
       return;
     }
-    $('.rt-intro', sec).style.marginBottom = Math.max(innerHeight*.14, W*.25*1.25 - wordMid(ln[0]) - 40) + 'px';
+    /* tightened (Mason 2026-11-29: the line ran a little long): smaller gaps, still clear of the text */
+    $('.rt-intro', sec).style.marginBottom = Math.max(innerHeight*.08, W*.25*.85 - wordMid(ln[0]) - 40) + 'px';
     ln.forEach((l, k) => { if(k === ln.length - 1) return;
-      l.style.marginBottom = Math.max(innerHeight*.22, l.offsetHeight - wordMid(l) - wordMid(ln[k+1]) + 170) + 'px'; });
+      l.style.marginBottom = Math.max(innerHeight*.1, l.offsetHeight - wordMid(l) - wordMid(ln[k+1]) + 70) + 'px'; });
   }
   function draw(){
     const W = sec.clientWidth, n = narrow(), intro = $('.rt-intro', sec), mid = W/2;
