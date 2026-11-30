@@ -534,12 +534,8 @@ gsap.from('.brhead', {y:30, opacity:0, stagger:.15, duration:1, ease:'expo.out',
 gsap.from('#word span', {yPercent:100, opacity:0, stagger:.04, duration:1.2, ease:'expo.out', scrollTrigger:{trigger:'#word', start:'top 92%'}});
 gsap.from('.foot h2', {y:60, opacity:0, duration:1.2, ease:'expo.out', scrollTrigger:{trigger:'.foot', start:'top 75%'}});
 
-/* phone menu; on Home, the section bar appears after the cover and a pill slides under the section you're in */
+/* page tabs (always visible; the old hidden Menu is gone so nobody misses the other pages) and Home's section rail */
 (function(){
-  const menu = $('#menu'), btn = $('.menubtn');
-  const open = v => { menu.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); };
-  btn.addEventListener('click', () => open(true)); $('.menu .x').addEventListener('click', () => open(false));
-  $$('.menu a').forEach(a => a.addEventListener('click', () => open(false)));
   /* page tabs: the pill rests under the current page and slides to whichever tab the pointer is on */
   const pill = $('.tabs .pill'), tabs = $$('.tabs a'), here = $('.tabs a.on');
   const slide = a => { if(!a){ pill.style.opacity = 0; return; } pill.style.opacity = 1; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`; };

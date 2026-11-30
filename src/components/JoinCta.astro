@@ -1,5 +1,18 @@
-  <section class="join2 wrap" id="join" aria-label="Get involved">
-    <h2>Three ways in</h2>
-    <p>Have extra food, run a pantry, or want to help? There's a way in for each.</p>
-    <a class="btn mag" href="/get-involved"><span>Get involved</span></a>
+---
+/* the end of Home: big cards into the other pages, so anyone who scrolls to the bottom sees there is more to the site */
+const cards = [
+  ["/story", "Our story", "How it all started", "/img/bags.jpg", "50% 60%"],
+  ["/get-involved", "Get involved", "Three ways in", "/img/cart.jpg", "50% 40%"],
+  ["/partners", "Partners", "Who we work with", "/img/pickup.jpg", "50% 30%"],
+  ["/team", "Team", "Who we are", "/img/trunk.jpg", "50% 55%"],
+];
+---
+  <section class="join2 wrap" id="join" aria-label="Keep exploring">
+    <h2>Keep exploring</h2>
+    <p>The rest of the site is in the tabs at the <span class="up">top</span><span class="down">bottom</span> of your screen, or start here.</p>
+    <div class="xcards">
+      {cards.map(([h, t, s, img, pos]) => (
+        <a class="xcard" href={h}><img src={img} alt="" style={`object-position:${pos}`} /><span class="xt">{t}<i aria-hidden="true">→</i></span><span class="xs">{s}</span></a>
+      ))}
+    </div>
   </section>
