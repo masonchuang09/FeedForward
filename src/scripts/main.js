@@ -32,7 +32,10 @@ function splitWords(el){
     } else { n.classList.add('w'); el.appendChild(n); }
   });
 }
-splitWords($('#say'));
+/* the site is split into tabs (2026-11-29): Home carries the cover, statement, work, reel and impact; Our story,
+   Get involved, Partners and Team are their own pages. Every block below checks that its section is on this page. */
+const home = !!$('.hero2');
+if($('#say')) splitWords($('#say'));
 
 /* footer wordmark letters */
 const wordEl = $('#word');
@@ -106,9 +109,9 @@ function makeShader(c, palFn, scrollFn, activeFn, vig, speed){
   }
   requestAnimationFrame(frame);
 }
-makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < innerHeight*1.4, .12, .6);
+if($('#gl0')) makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < innerHeight*1.4, .12, .6);
 (function(){
-  const c = $('#gl2'); let on = false;
+  const c = $('#gl2'); if(!c) return; let on = false;
   new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe($('.hz'));
   const seq = [PAL.intro, PAL.recover, PAL.pack, PAL.deliver];
   makeShader(c, () => { const x = hzProg*(seq.length-1); const i = Math.min(seq.length-2, Math.floor(x)); return mixPal(seq[i], seq[i+1], gsap.utils ? gsap.utils.clamp(0,1,x-i) : x-i); }, () => hzProg, () => on);
@@ -157,6 +160,8 @@ gsap.registerPlugin(ScrollTrigger);
    beside the shaders and made every page scroll chunky on iPhone). The address bar growing or shrinking no longer
    recalculates every scroll animation mid-scroll. Lenis only smooths wheels, so it is left off on touch. */
 const touch = matchMedia('(pointer:coarse)').matches;
+/* the phone and computer versions are chosen at load, so a computer window dragged across 760px reloads into the right one */
+if(!touch) matchMedia('(max-width:759px)').addEventListener('change', () => location.reload());
 if(touch){
   ScrollTrigger.config({ignoreMobileResize:true});
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id=a.getAttribute('href'); if(id.length>1 && $(id)){ e.preventDefault(); $(id).scrollIntoView({behavior:'smooth'}); } }));
@@ -164,7 +169,7 @@ if(touch){
 
 /* smooth scroll */
 if(window.Lenis && !touch){
-  const lenis = new Lenis({lerp:.085, wheelMultiplier:1});
+  const lenis = window.__lenis = new Lenis({lerp:.085, wheelMultiplier:1});
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t*1000));
   gsap.ticker.lagSmoothing(0);
@@ -177,6 +182,9 @@ ScrollTrigger.create({start:0, end:'max', onUpdate(self){
   gsap.set('.progress', {scaleX: self.progress});
 }});
 
+/* other tabs: no loader or cover, the page just fades in */
+if(!home){ gsap.from('main', {opacity:0, duration:.6, ease:'power2.out'}); gsap.from('.nav', {opacity:0, duration:.8}); }
+if(home){
 /* statement slides over the hero like a sheet */
 gsap.fromTo('.statement', {borderTopLeftRadius:44, borderTopRightRadius:44}, {borderTopLeftRadius:0, borderTopRightRadius:0, ease:'none', scrollTrigger:{trigger:'.statement', start:'top bottom', end:'top top', scrub:true}});
 
@@ -262,9 +270,11 @@ ScrollTrigger.create({onUpdate(self){
   skewTo(-k*8);
   loops.forEach(l => { gsap.to(l, {timeScale: 1 + Math.abs(k)*5, duration:.2, overwrite:true}); gsap.to(l, {timeScale:1, duration:1.2, delay:.25, ease:'power2.out'}); });
 }});
+}
 
 /* pinned horizontal process */
 const track = $('.track');
+if(track){
 /* phones: a native swipe carousel instead of a pin (a vertical swipe driving a sideways slide never feels right
    under a thumb). The track scrolls sideways with CSS snap, the shader follows the swipe, each step's photo and
    text play in as it lands, and a small hint shows it swipes until the first swipe. */
@@ -298,13 +308,15 @@ if(!hzPhone) $$('.panel:not(.intro)').forEach(p => {
   }
   gsap.from(p.querySelectorAll('.num, .kicker, h3, .d'), {y:80, opacity:0, stagger:.08, ease:'power3.out', scrollTrigger:{trigger:p, containerAnimation:hz, start:'left 70%', end:'left 30%', scrub:true}});
 });
+}
 /* inline photos in the statement open up as the words light */
-gsap.from('.inl', {width:0, ease:'none', scrollTrigger:{trigger:'.statement', start:'top 75%', end:'center 55%', scrub:true}});
+if(home) gsap.from('.inl', {width:0, ease:'none', scrollTrigger:{trigger:'.statement', start:'top 75%', end:'center 55%', scrub:true}});
 
 /* card photos ease out of a slight zoom */
 $$('.card .ph img').forEach(img => gsap.fromTo(img, {scale:1.14}, {scale:1, ease:'none', scrollTrigger:{trigger:img.closest('.card'), start:'top bottom', end:'bottom top', scrub:true}}));
 
 /* photo reel drifts left; speeds up and leans with scroll velocity */
+if($('.reel')){
 const reel = gsap.fromTo('.reel-row', {xPercent:0}, {xPercent:-50, duration:60, ease:'none', repeat:-1});
 const reelSkew = gsap.quickTo('.reel-row', 'skewX', {duration:.6, ease:'power3'});
 ScrollTrigger.create({trigger:'.reel', start:'top bottom', end:'bottom top', onUpdate(self){
@@ -313,6 +325,7 @@ ScrollTrigger.create({trigger:'.reel', start:'top bottom', end:'bottom top', onU
   gsap.to(reel, {timeScale: 1 + Math.abs(k)*6, duration:.2, overwrite:true});
   gsap.to(reel, {timeScale:1, duration:1.4, delay:.25, ease:'power2.out'});
 }});
+}
 
 /* stacking cards */
 const cards = $$('.card');
@@ -445,9 +458,10 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
   }
   draw(); addEventListener('resize', draw); document.fonts && document.fonts.ready.then(draw);
   ScrollTrigger.create({trigger:box, start:innerWidth <= 860 ? 'top 35%' : 'top 70%', once:true, onEnter(){
-    draw();
+    /* mark drawn right after building, so a redraw mid-animation (fonts loading, resize) keeps the wires visible */
+    draw(); box.dataset.drawn = '1';
     gsap.to('.flow .wire', {strokeDashoffset:0, duration:1.4, stagger:.08, ease:'power2.inOut'});
-    gsap.to('.flow .bead', {opacity:1, duration:.6, delay:1.2, onComplete(){ box.dataset.drawn = '1'; }});
+    gsap.to('.flow .bead', {opacity:1, duration:.6, delay:1.2});
   }});
   const stacked = innerWidth <= 860; /* stacked rows rise into place; side-by-side columns slide in from their sides */
   gsap.fromTo('.fcol.src .fnode', {x:stacked ? 0 : -40, y:stacked ? 30 : 0, opacity:0}, {x:0, y:0, opacity:1, stagger:.08, duration:1, ease:'expo.out', scrollTrigger:{trigger:box, start:'top 75%'}});
@@ -482,7 +496,7 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
 })();
 
 /* timeline: the spine fills as you read; each dot lights when the line reaches it */
-gsap.to('.tl2 .spine i', {scaleY:1, ease:'none', scrollTrigger:{trigger:'.tl2', start:'top 60%', end:'bottom 60%', scrub:true}});
+if($('.tl2')) gsap.to('.tl2 .spine i', {scaleY:1, ease:'none', scrollTrigger:{trigger:'.tl2', start:'top 60%', end:'bottom 60%', scrub:true}});
 $$('.ev').forEach(e => {
   const dot = e.querySelector('.dot');
   ScrollTrigger.create({trigger:e, start:'top 60%', onEnter(){ dot.classList.add('on'); }, onLeaveBack(){ dot.classList.remove('on'); }});
@@ -499,36 +513,46 @@ $$('.srow').forEach(row => {
   row.querySelectorAll('.odo').forEach((o,i) => gsap.fromTo(o.firstChild, {yPercent:0}, {yPercent:-o.dataset.n*10, duration:2 + i*.2, ease:'expo.inOut', scrollTrigger:{trigger:row, start:'top 70%'}}));
   gsap.fromTo(row, {'--rule':0}, {'--rule':1, duration:1.4, ease:'expo.inOut', scrollTrigger:{trigger:row, start:'top 80%'}});
 });
+if($('.nums')){
 ScrollTrigger.create({trigger:'.bagels', start:'top 75%', once:true, onEnter(){ $$('.bagels i').forEach((b,i) => setTimeout(() => b.classList.add('on'), i*18)); }});
 gsap.from('.nine i', {yPercent:40, opacity:0, stagger:.06, duration:1, ease:'expo.out', scrollTrigger:{trigger:'.nine', start:'top 80%', onEnter(){ setTimeout(() => $('.nine .hit').animate([{transform:'scaleY(1)'},{transform:'scaleY(1.12)'},{transform:'scaleY(1)'}], {duration:900, iterations:2}), 900); }}});
 gsap.fromTo('.donut .arc', {attr:{'stroke-dasharray':'0 100'}}, {attr:{'stroke-dasharray':'38 100'}, duration:2, ease:'expo.inOut', scrollTrigger:{trigger:'.donut', start:'top 75%'}});
+}
 
 /* team: portraits wipe up and settle, pairs drift at different speeds */
+if($('.team2')){
 gsap.from('.team2 h2', {yPercent:60, opacity:0, duration:1.3, ease:'expo.out', scrollTrigger:{trigger:'.team2', start:'top 75%'}});
 $$('.mem').forEach((m,i) => {
   const box = m.querySelector('.mph');
-  gsap.fromTo(box, {clipPath:'inset(100% 0% 0% 0% round 18px)'}, {clipPath:'inset(0% 0% 0% 0% round 18px)', duration:1.4, delay:i*.1, ease:'expo.inOut', scrollTrigger:{trigger:m.closest('.crew'), start:'top 80%'}});
+  gsap.fromTo(box, {clipPath:'inset(100% 0% 0% 0%)'}, {clipPath:'inset(0% 0% 0% 0%)', duration:1.4, delay:i*.1, ease:'expo.inOut', scrollTrigger:{trigger:m.closest('.crew'), start:'top 80%'}});
   gsap.from(m.querySelector('figcaption'), {y:24, opacity:0, duration:1, delay:.5 + i*.1, ease:'expo.out', scrollTrigger:{trigger:m.closest('.crew'), start:'top 80%'}});
-  gsap.to(m, {yPercent: i % 2 ? -8 : 4, ease:'none', scrollTrigger:{trigger:'.team2', start:'top bottom', end:'bottom top', scrub:true}});
 });
 gsap.from('.brhead', {y:30, opacity:0, stagger:.15, duration:1, ease:'expo.out', scrollTrigger:{trigger:'.team2', start:'top 60%'}});
+}
 
 /* footer */
 gsap.from('#word span', {yPercent:100, opacity:0, stagger:.04, duration:1.2, ease:'expo.out', scrollTrigger:{trigger:'#word', start:'top 92%'}});
 gsap.from('.foot h2', {y:60, opacity:0, duration:1.2, ease:'expo.out', scrollTrigger:{trigger:'.foot', start:'top 75%'}});
 
-/* tabs: appear after the cover, a pill slides under the section you're in */
+/* phone menu; on Home, the section bar appears after the cover and a pill slides under the section you're in */
 (function(){
-  const bar = $('.tabs'), pill = $('.tabs .pill'), links = $$('.tabs a');
-  const move = a => { if(!a){ pill.style.opacity = 0; links.forEach(l => l.classList.remove('on')); return; }
-    links.forEach(l => l.classList.toggle('on', l === a)); pill.style.opacity = 1; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`; };
-  ScrollTrigger.create({start:() => innerHeight*.8, end:'max', onToggle(self){ bar.classList.toggle('show', self.isActive); }});
-  links.forEach(a => { const sec = $('#' + a.dataset.t); if(!sec) return; const tgt = sec.parentElement.classList.contains('pin-spacer') ? sec.parentElement : sec; ScrollTrigger.create({trigger:tgt, start:'top 50%', end:'bottom 50%', onToggle(self){ if(self.isActive) move(a); }}); });
-  ScrollTrigger.create({trigger:'.statement', start:'top 50%', end:'bottom 50%', onToggle(self){ if(self.isActive) move(null); }});
   const menu = $('#menu'), btn = $('.menubtn');
   const open = v => { menu.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); };
   btn.addEventListener('click', () => open(true)); $('.menu .x').addEventListener('click', () => open(false));
   $$('.menu a').forEach(a => a.addEventListener('click', () => open(false)));
+  /* page tabs: the pill rests under the current page and slides to whichever tab the pointer is on */
+  const pill = $('.tabs .pill'), tabs = $$('.tabs a'), here = $('.tabs a.on');
+  const slide = a => { if(!a){ pill.style.opacity = 0; return; } pill.style.opacity = 1; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`; };
+  const settle = () => { tabs.forEach(t => t.classList.toggle('on', t === here)); slide(here); };
+  settle(); document.fonts && document.fonts.ready.then(settle); addEventListener('resize', settle);
+  tabs.forEach(a => a.addEventListener('pointerenter', () => { tabs.forEach(t => t.classList.toggle('on', t === a)); slide(a); }));
+  $('.tabs').addEventListener('pointerleave', settle);
+  /* Home: a slim rail on the right appears after the cover; the dot of the section you're in grows and shows its name */
+  const rail = $('.jump'); if(!rail) return;
+  const jumps = $$('.jump a'), mark = a => jumps.forEach(j => j.classList.toggle('on', j === a));
+  ScrollTrigger.create({start:() => innerHeight*.8, end:'max', onToggle(self){ rail.classList.toggle('show', self.isActive); }});
+  jumps.forEach(a => { const sec = $('#' + a.dataset.t); if(!sec) return; const tgt = sec.parentElement.classList.contains('pin-spacer') ? sec.parentElement : sec; ScrollTrigger.create({trigger:tgt, start:'top 50%', end:'bottom 50%', onToggle(self){ if(self.isActive) mark(a); }}); });
+  ScrollTrigger.create({trigger:'.statement', start:'top 50%', end:'bottom 50%', onToggle(self){ if(self.isActive) mark(null); }});
 })();
 
 addEventListener('load', () => ScrollTrigger.refresh());

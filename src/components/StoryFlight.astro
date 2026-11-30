@@ -1,0 +1,59 @@
+  <!-- Our story on computers: a pinned black void where a camera flies along a glowing timeline of glass panes
+       (story.js builds it from the Timeline events). Phones skip it and get the Timeline swipe strip. -->
+  <section class="story3d" id="flight" aria-label="What we've done so far">
+    <div class="view"><div class="world"></div></div>
+    <div class="st-intro"><h2>Our story</h2></div>
+    <div class="hud" aria-hidden="true"></div>
+    <div class="end"><a class="btn mag" href="/get-involved"><span>Get involved</span></a></div>
+    <button class="skip" type="button">Skip</button>
+  </section>
+<style is:global>
+.story3d{position:relative;height:100vh;height:100svh;overflow:hidden;background:#000}
+.story3d .view{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 50%}
+.story3d .world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.story3d .world *{transform-style:preserve-3d}
+.story3d .o{position:absolute;left:0;top:0}
+.story3d .saber{height:4px;margin-top:-2px;border-radius:4px;transform-origin:0 50%;background:#fff;box-shadow:0 0 6px 1px #fff,0 0 18px 5px rgba(255,255,255,.85),0 0 48px 14px rgba(255,255,255,.38),0 0 120px 34px rgba(255,255,255,.14)}
+.story3d .ghost{height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,rgba(231,235,227,.22) 0 2px,transparent 2px 14px)}
+.story3d .node{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,#f4f6f8 46%,rgba(255,255,255,0) 72%);box-shadow:0 0 22px 6px rgba(255,255,255,.55)}
+.story3d .node.next{background:none;border:2px dashed rgba(255,255,255,.8);box-shadow:none;width:22px;height:22px;margin:-11px 0 0 -11px}
+.story3d .stem{width:1px;background:linear-gradient(var(--sd,180deg),rgba(255,255,255,.75),rgba(255,255,255,0))}
+.story3d .pane{width:470px;padding:20px 20px 26px;box-sizing:border-box;border-radius:6px;color:var(--chalk);
+  background:linear-gradient(160deg,rgba(231,235,227,.10),rgba(231,235,227,.025) 40%,rgba(231,235,227,.05));
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);--rim:0}
+.story3d .pane::before{content:"";position:absolute;inset:-1px;border-radius:6px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 30%)}
+.story3d .pane::after{content:"";position:absolute;inset:-1px;border-radius:6px;pointer-events:none;opacity:var(--rim);transition:opacity .8s ease-out}
+.story3d .pane.up::after{background:linear-gradient(to top,rgba(255,255,255,.55) 0,rgba(255,255,255,.22) 2px,rgba(255,255,255,0) 38%);box-shadow:0 10px 28px -6px rgba(255,255,255,.55)}
+.story3d .pane.down::after{background:linear-gradient(to bottom,rgba(255,255,255,.55) 0,rgba(255,255,255,.22) 2px,rgba(255,255,255,0) 38%);box-shadow:0 -10px 28px -6px rgba(255,255,255,.55)}
+.story3d figure{margin:0;aspect-ratio:4/3;overflow:hidden;border-radius:3px;background:#0d1a14}
+.story3d img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.05) brightness(.92);opacity:.95}
+.story3d time{display:block;margin-top:16px;font-family:var(--display);font-weight:300;font-size:58px;line-height:.9;letter-spacing:-.035em;font-variation-settings:'wdth' 76}
+.story3d .pane p{margin:12px 0 0;font-size:21px;line-height:1.4;color:rgba(231,235,227,.8)}
+.story3d .say{display:flex;align-items:flex-end;aspect-ratio:4/3;padding:18px;box-sizing:border-box;border-radius:3px;background:rgba(255,255,255,.08);font-family:var(--display);font-weight:500;font-size:38px;line-height:1.02;letter-spacing:-.03em;font-variation-settings:'wdth' 80;color:#fff}
+.story3d .say.long{font-size:25px;line-height:1.08}
+.story3d .say.nx{background:none;border:1px dashed rgba(255,255,255,.45);font-weight:300;font-size:150px;line-height:.8}
+.story3d .pane.next{border:1px dashed rgba(255,255,255,.7);background:rgba(255,255,255,.03)}
+.story3d .refl{pointer-events:none;-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 62%);mask-image:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 62%)}
+.story3d .saber.refl{-webkit-mask-image:none;mask-image:none;opacity:.13;filter:blur(3px)}
+.story3d .pool{transform-origin:50% 50%;background:radial-gradient(ellipse 48% 20% at 50% 50%,rgba(255,255,255,.20),rgba(255,255,255,.05) 48%,rgba(255,255,255,0) 76%)}
+.story3d .hud{position:absolute;left:var(--gut);bottom:max(36px, env(safe-area-inset-bottom,0px));display:flex;gap:22px;font-size:12px;color:rgba(231,235,227,.35);font-variant-numeric:tabular-nums;pointer-events:none}
+.story3d .hud span{transition:color .4s}
+.story3d .hud span.on{color:#fff}
+.story3d .skip{position:absolute;z-index:5;right:var(--gutR);bottom:max(28px, env(safe-area-inset-bottom,0px));padding:8px 14px;border-radius:999px;border:1px solid rgba(231,235,227,.22);background:none;font:inherit;font-size:13px;color:rgba(231,235,227,.7);cursor:pointer;transition:color .3s,border-color .3s}
+.story3d .skip:hover,.story3d .skip:focus-visible{color:var(--chalk);border-color:rgba(231,235,227,.5);outline:none}
+/* the opening card: a huge "Our story" whose letters rise in, then recede as the timeline appears */
+.story3d .st-intro{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,4vw,56px);pointer-events:none;transform-origin:50% 50%}
+.story3d .st-intro h2{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(120px,17vw,300px);line-height:.85;letter-spacing:-.045em;font-variation-settings:'wdth' 78;color:var(--chalk)}
+.story3d .st-intro .ch{display:inline-block;will-change:transform,opacity}
+.story3d .node{opacity:.35;transition:opacity .5s}
+.story3d .node.lit{opacity:1;animation:nodehit .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes nodehit{0%{filter:brightness(1)}35%{filter:brightness(2.2);box-shadow:0 0 34px 14px rgba(255,255,255,.8)}100%{filter:brightness(1)}}
+/* the spark where the line is born and the point it ends in */
+.story3d .spark{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;opacity:0;box-shadow:0 0 10px 3px #fff,0 0 34px 10px rgba(255,255,255,.55),0 0 90px 30px rgba(255,255,255,.18)}
+.story3d .end{position:absolute;left:50%;top:calc(50% + 64px);transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .6s,transform .8s cubic-bezier(.2,.9,.3,1)}
+.story3d .end.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.story3d .end .btn{color:var(--chalk)}
+.story3d .end .btn span{color:var(--ink)}
+/* phones keep the swipe strip; computers get the flight instead of the vertical timeline */
+@media (max-width:759px){.story3d{display:none}}
+</style>

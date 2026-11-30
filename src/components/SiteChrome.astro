@@ -1,12 +1,24 @@
-<div id="loader" aria-hidden="true"><span class="count">0</span><span class="word">FeedForward</span></div>
+---
+const { page = "home" } = Astro.props;
+const tabs = [["/", "home", "Home"], ["/story", "story", "Our story"], ["/partners", "partners", "Partners"], ["/team", "team", "Team"]];
+const cur = (p) => (p === page ? "page" : undefined);
+---
+{page === "home" && <div id="loader" aria-hidden="true"><span class="count">0</span><span class="word">FeedForward</span></div>}
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor" aria-hidden="true"></div>
 <div class="progress" aria-hidden="true"></div>
 
 <nav class="nav" aria-label="Main">
-  <a class="brand" href="#top">FeedForward</a>
-  <a class="getin" href="#help">Get involved</a>
-  <button class="menubtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <a class="brand" href="/">FeedForward</a>
+  <div class="navr">
+    <a class="getin" href="/get-involved" aria-current={cur("help")}>Get involved</a>
+    <button class="menubtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
 </nav>
-<nav class="tabs" aria-label="Sections"><span class="pill" aria-hidden="true"></span><a href="#how" data-t="how">Our work</a><a href="#beyond" data-t="beyond">Coalition</a><a href="#story" data-t="story">Our story</a><a href="#help" data-t="help">Get involved</a><a href="#partners" data-t="partners">Partners</a><a href="#numbers" data-t="numbers">Impact</a><a href="#team" data-t="team">Team</a></nav>
-<div class="menu" id="menu" role="dialog" aria-label="Menu"><button class="x" type="button">Close</button><a href="#how">Our work</a><a href="#beyond">Coalition</a><a href="#story">Our story</a><a href="#help">Get involved</a><a href="#partners">Partners</a><a href="#numbers">Impact</a><a href="#team">Team</a></div>
+<!-- the site's tab bar: always on screen on computers, the pill sits under the current page and follows the pointer -->
+<nav class="tabs show" aria-label="Pages"><span class="pill" aria-hidden="true"></span>{tabs.map(([h, k, t]) => <a href={h} class={k === page ? "on" : undefined} aria-current={cur(k)}>{t}</a>)}</nav>
+{page === "home" && <nav class="jump" aria-label="On this page"><a href="#how" data-t="how"><span>Our work</span><i></i></a><a href="#beyond" data-t="beyond"><span>Coalition</span><i></i></a><a href="#numbers" data-t="numbers"><span>Impact</span><i></i></a><a href="#join" data-t="join"><span>Get involved</span><i></i></a></nav>}
+<div class="menu" id="menu" role="dialog" aria-label="Menu"><button class="x" type="button">Close</button>
+  <a href="/" aria-current={cur("home")}>Home</a><a href="/story" aria-current={cur("story")}>Our story</a><a href="/get-involved" aria-current={cur("help")}>Get involved</a><a href="/partners" aria-current={cur("partners")}>Partners</a><a href="/team" aria-current={cur("team")}>Team</a>
+  {page === "home" && <div class="menu-sec"><span>On this page</span><a href="#how">Our work</a><a href="#beyond">Coalition</a><a href="#numbers">Impact</a></div>}
+</div>

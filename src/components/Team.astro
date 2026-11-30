@@ -6,10 +6,10 @@ import { external, internal } from "../data/team.js";
     <p class="lede">FeedForward runs in two branches.</p>
     <div class="br">
       <div class="brhead"><h3>External leadership</h3><p>Partnerships, pickups, the coalition and advocacy.</p></div>
-      <div class="crew">{external.map((p) => (<figure class="mem"><div class="mph"><img src={p.photo} alt={p.name} /></div><figcaption>{p.name}</figcaption></figure>))}</div>
+      <div class="crew">{external.map((p) => (<figure class="mem"><div class="mph"><img src={p.photo} alt={p.name} /><div class="mov" aria-hidden="true"><b>{p.name}</b>{p.role && <i>{p.role}</i>}</div></div><figcaption>{p.name}</figcaption></figure>))}</div>
     </div>
     <div class="br">
       <div class="brhead"><h3>Internal leadership</h3><p>Runs the cafeteria recovery program at Cary Academy.</p></div>
-      <div class="crew">{internal.length ? internal.map((p) => (<figure class="mem"><div class="mph"><img src={p.photo} alt={p.name} /></div><figcaption>{p.name}</figcaption></figure>)) : <div class="soon2">Names and photos coming soon</div>}</div>
+      <div class="crew">{internal.length ? internal.map((p) => (<figure class="mem"><div class="mph"><img src={p.photo} alt={p.name} /><div class="mov" aria-hidden="true"><b>{p.name}</b>{p.role && <i>{p.role}</i>}</div></div><figcaption>{p.name}</figcaption></figure>)) : <div class="soon2">Names and photos coming soon</div>}</div>
     </div>
   </section>
