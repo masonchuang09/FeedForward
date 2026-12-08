@@ -218,22 +218,18 @@ main > *:not(.hero){position:relative;z-index:1}
 @media (max-width:760px){.tl2 .spine{left:9px}.ev,.ev.l,.ev.r{width:100%;margin-left:0;padding:0 0 56px 44px;text-align:left}.ev.l .dot,.ev.r .dot{left:0;right:auto}.ev.l p,.ev.l .ph{margin-left:0}}
 
 /* numbers: each figure gets its own picture */
-.nums.v2 .srow{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(48px,6vw,88px)}
-.nums.v2 .srow::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(231,235,227,.16);transform-origin:0 50%;transform:scaleX(var(--rule,0))}
-.nums.v2 h2{margin:0 0 clamp(16px,3vw,40px);font-family:var(--display);font-weight:500;font-size:clamp(40px,6vw,96px);line-height:.92;letter-spacing:-.035em;font-variation-settings:'wdth' 80}
-.nums.v2 .big{font-size:clamp(84px,13vw,220px)}
-.bagels{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(3px,.5vw,7px)}
-.bagels i{aspect-ratio:1;border-radius:50%;border:clamp(2px,.28vw,4px) solid rgba(231,235,227,.14);box-sizing:border-box;transition:border-color .35s}
-.bagels i.on{border-color:var(--kraft)}
-.vcap{margin-top:14px;font-size:13px;color:rgba(231,235,227,.5)}
-.nine{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(8px,1.2vw,18px);align-items:end}
-.nine i{display:block;aspect-ratio:1/2.4;border-radius:999px;border:2px solid rgba(231,235,227,.22);box-sizing:border-box;transition:background .6s,border-color .6s}
-.nine i.hit{background:var(--kraft);border-color:var(--kraft)}
-.donut{width:min(100%,300px);aspect-ratio:1;justify-self:start}
-.donut circle{fill:none;stroke-width:16}
-.donut .dtrack{stroke:rgba(231,235,227,.12)}
-.donut .arc{stroke:var(--kraft);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
-@media (max-width:760px){.nums.v2 .srow{grid-template-columns:1fr}}
+/* Why it matters, one screen: the number over the bags it came from (Impact.astro) */
+.nums.v3{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:0;overflow:hidden;isolation:isolate}
+.nbg{position:absolute;inset:0;margin:0;z-index:-1}
+.nbg img{width:100%;height:100%;object-fit:cover;object-position:50% 68%;transform-origin:50% 70%}
+.nbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,20,15,.75) 0%,rgba(9,20,15,.35) 55%,rgba(9,20,15,0) 80%),linear-gradient(180deg,rgba(9,20,15,.55) 0%,rgba(9,20,15,.35) 35%,rgba(9,20,15,.92) 78%,var(--night) 100%)}
+.ncopy{padding-block:clamp(120px,18vh,200px) clamp(56px,9vh,100px)}
+.nums.v3 .kick{margin:0 0 clamp(6px,1.5vh,16px);font-family:var(--display);font-weight:500;font-size:clamp(32px,4vw,60px);line-height:.95;letter-spacing:-.03em;font-variation-settings:'wdth' 80;color:var(--chalk)}
+.nums.v3 .big{font-size:clamp(110px,20vw,340px);color:var(--chalk)}
+.nums.v3 .lede{margin:clamp(12px,2vh,22px) 0 0;font-size:clamp(20px,2vw,28px);color:var(--chalk);max-width:none}
+.nums.v3 .ctx{margin:clamp(36px,6vh,64px) 0 0;padding-top:20px;border-top:1px solid rgba(231,235,227,.18);max-width:62ch;font-size:15px;line-height:1.55;color:rgba(231,235,227,.72)}
+.nums.v3 .ctx b{color:var(--kraft);font-weight:500}
+.nums.v3 .ctx cite{display:inline;margin:0;font-size:inherit}
 
 /* team */
 .team2{background:var(--chalk);color:var(--ink);padding-block:clamp(90px,12vw,170px)}
@@ -589,7 +585,7 @@ main > *:not(.hero){position:relative;z-index:1}
 /* the traveling-plate opening on computers (opening.js). Phones keep the photo reveal and the statement. */
 .op,.op-shadow{display:none}
 @media (min-width:760px){
-  .hero2{height:880vh}
+  .hero2{height:600vh}   /* was 880vh; Mason 2026-12-07: too much trackpad scrolling */
   .hz{display:none}   /* computers: Physical work's steps live in the opening */
   .mosaic,.mosaic-cap,.statement{display:none}
   .lock{perspective:1400px}
@@ -632,3 +628,4 @@ main > *:not(.hero){position:relative;z-index:1}
 html.lite .grain{display:none}
 html.lite *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 html.lite .tabs{background:rgba(9,20,15,.88)}
+html.lite .refl,html.lite .pool{display:none}   /* Our story: the mirrored panes and floor doubled the drawing work (27 to 42 fps without them) */

@@ -181,7 +181,7 @@ if(window.Lenis && !touch){
   let lenis = null;
   const tickLenis = t => lenis && lenis.raf(t*1000);
   if(!motion.lite){
-    lenis = window.__lenis = new Lenis({lerp:.085, wheelMultiplier:1});
+    lenis = window.__lenis = new Lenis({lerp:.1, wheelMultiplier:1.2});
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(tickLenis);
     gsap.ticker.lagSmoothing(0);
@@ -410,7 +410,7 @@ cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, dur
   new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(sec);
   const SEQ = [PAL.ink, PAL.schools, soften(PAL.policy, .5, .2), PAL.commune];
   makeShader(cv, () => { const x = prog*(SEQ.length - 1), i = Math.min(SEQ.length - 2, Math.floor(x)); return mixPal(SEQ[i], SEQ[i + 1], gsap.utils.clamp(0, 1, x - i)); }, () => prog, () => seen, .32);
-  const slide = gsap.to(trk, {x:() => -(trk.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:sec, pin:true, scrub:1, end:() => '+=' + (trk.scrollWidth - innerWidth), invalidateOnRefresh:true, onUpdate(self){ prog = self.progress; }}});
+  const slide = gsap.to(trk, {x:() => -(trk.scrollWidth - innerWidth), ease:'none', scrollTrigger:{trigger:sec, pin:true, scrub:1, end:() => '+=' + (trk.scrollWidth - innerWidth)*.75, invalidateOnRefresh:true, onUpdate(self){ prog = self.progress; }}});
   $$('.panel.lane', trk).forEach(pn => {
     const w = $('.rt-word', pn);
     /* the hollow word rises up off the ground as its panel slides in, slow, with its shadow growing */
@@ -502,15 +502,11 @@ $$('.ev').forEach(e => {
   }
 });
 
-/* numbers: odometers roll per row, rules draw, each picture builds */
-$$('.srow').forEach(row => {
-  row.querySelectorAll('.odo').forEach((o,i) => gsap.fromTo(o.firstChild, {yPercent:0}, {yPercent:-o.dataset.n*10, duration:2 + i*.2, ease:'expo.inOut', scrollTrigger:{trigger:row, start:'top 70%'}}));
-  gsap.fromTo(row, {'--rule':0}, {'--rule':1, duration:1.4, ease:'expo.inOut', scrollTrigger:{trigger:row, start:'top 80%'}});
-});
-if($('.nums')){
-ScrollTrigger.create({trigger:'.bagels', start:'top 75%', once:true, onEnter(){ $$('.bagels i').forEach((b,i) => setTimeout(() => b.classList.add('on'), i*18)); }});
-gsap.from('.nine i', {yPercent:40, opacity:0, stagger:.06, duration:1, ease:'expo.out', scrollTrigger:{trigger:'.nine', start:'top 80%', onEnter(){ setTimeout(() => $('.nine .hit').animate([{transform:'scaleY(1)'},{transform:'scaleY(1.12)'},{transform:'scaleY(1)'}], {duration:900, iterations:2}), 900); }}});
-gsap.fromTo('.donut .arc', {attr:{'stroke-dasharray':'0 100'}}, {attr:{'stroke-dasharray':'38 100'}, duration:2, ease:'expo.inOut', scrollTrigger:{trigger:'.donut', start:'top 75%'}});
+/* Why it matters: the odometer rolls when the screen comes in, the bags settle from a slow zoom as you scroll past */
+if($('.nums.v3')){
+  $$('.nums.v3 .odo').forEach((o,i) => gsap.fromTo(o.firstChild, {yPercent:0}, {yPercent:-o.dataset.n*10, duration:2 + i*.2, ease:'expo.inOut', scrollTrigger:{trigger:'.nums.v3 .big', start:'top 85%'}}));
+  gsap.fromTo('.nbg img', {scale:1.18}, {scale:1, ease:'none', scrollTrigger:{trigger:'.nums.v3', start:'top bottom', end:'bottom bottom', scrub:true}});
+  gsap.from('.nums.v3 .lede, .ncopy > cite, .nums.v3 .ctx', {y:30, opacity:0, stagger:.12, duration:1, ease:'power3.out', scrollTrigger:{trigger:'.nums.v3 .big', start:'top 80%'}});
 }
 
 /* team: portraits wipe up and settle, pairs drift at different speeds */

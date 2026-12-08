@@ -97,7 +97,7 @@ import { calm, motion } from "./motion.js";
   gsap.registerPlugin(ScrollTrigger);
   const upTo = i => Math.min(1, (i*GAP + 40)/LEN);   /* the laser reaching pane i, plus a hair past its node */
   const tl = gsap.timeline({defaults:{ease:'power2.inOut'},
-    scrollTrigger:{trigger:sec, start:'top top', end:'+=1100%', pin:true, scrub:1.6}});
+    scrollTrigger:{trigger:sec, start:'top top', end:'+=750%', pin:true, scrub:1.1}});
   /* 1. (Mason 2026-11-29) a full-screen "Our story"; it clears to the whole timeline nearly head on with only the dotted
      path; one point of light ignites and a short burst of laser reaches the first moment; the camera zooms in on it head on,
      and only then starts moving around the panes in 3D, following the laser */

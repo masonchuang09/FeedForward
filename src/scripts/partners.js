@@ -75,7 +75,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
     .fromTo(sub, {y:16, opacity:0}, {y:0, opacity:1, duration:.8, ease:'power2.out'}, .8)
     .add(() => { line.style.transform = ''; intro.querySelector('h2').style.clipPath = 'none'; render(); });   /* unclip so the halves can slide apart */
   const tl = gsap.timeline({defaults:{ease:'sine.inOut'}, onUpdate:render,
-    scrollTrigger:{trigger:sec, start:'top top', end:'+=900%', pin:true, scrub:1.6}});
+    scrollTrigger:{trigger:sec, start:'top top', end:'+=600%', pin:true, scrub:1.1}});
   const at = (x, y, side) => ({tx:x, ty:y, tz:0, yaw:side*22, pitch:y < 0 ? 7 : y > 0 ? -5 : 2, dist:820});
   /* 1. the title clears to the whole network with only the dotted guides */
   tl.to(cam, {intro:0, duration:1, ease:'power2.in'}, .2);
