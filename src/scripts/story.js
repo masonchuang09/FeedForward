@@ -3,6 +3,7 @@
 // Phones (under 760px) skip this and keep the Timeline swipe strip from main.js.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { calm, motion } from "./motion.js";
 
 (function(){
   const sec = document.querySelector('.story3d'); if(!sec || innerWidth < 760) return;
@@ -56,7 +57,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
   introH.textContent = ''; chars.forEach(c => introH.appendChild(c));
   const end = sec.querySelector('.end');
   const t0 = performance.now();
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = calm;
   const blur = (d, wide) => Math.round(Math.min(3, Math.max(0, (d - 300)/260))*(1 - wide));  /* whole pixels only: each change repaints the pane */
   function render(){
     /* the camera floats very slightly even when you stop scrolling, so the scene never looks frozen */
@@ -81,7 +82,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
       p.on += ((lit ? 1 : .3) - p.on)*.1;
       const d = Math.abs(p.x - cam.tx), o = Math.max(.08, Math.min(1, 1.35 - d/reach))*p.on;
       p.pane.style.opacity = o.toFixed(3); p.ref.style.opacity = (o*p.rk*(1 - wide*.85)).toFixed(3);
-      const b = blur(d, wide); if(b !== p.b){ p.b = b; p.pane.style.filter = b ? `blur(${b}px)` : 'none'; }   /* focus pull */
+      const b = motion.lite ? 0 : blur(d, wide);   /* lite: no focus blur, it was the heaviest thing to draw */ if(b !== p.b){ p.b = b; p.pane.style.filter = b ? `blur(${b}px)` : 'none'; }   /* focus pull */
       if(lit !== p.lit){ p.lit = lit; p.pane.style.setProperty('--rim', lit); p.node.classList.toggle('lit', !!lit); } });
     const i = cam.draw > .99 ? EV.length - 1 : Math.max(0, Math.min(EV.length - 1, Math.round((cam.tx - X0)/GAP)));
     /* on the wide shots the dates are all lit once the line is, none before; up close they light as you pass each pane */
@@ -93,8 +94,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
   (function loop(){ requestAnimationFrame(loop); if(onScreen) render(); })();
 
   const skip = sec.querySelector('.skip');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-    Object.assign(cam, {...WIDE, draw:1, ignite:1, intro:0}); render(); skip.remove(); return; }
   gsap.registerPlugin(ScrollTrigger);
   const upTo = i => Math.min(1, (i*GAP + 40)/LEN);   /* the laser reaching pane i, plus a hair past its node */
   const tl = gsap.timeline({defaults:{ease:'power2.inOut'},

@@ -611,7 +611,6 @@ main > *:not(.hero){position:relative;z-index:1}
   .op-card img{display:block;width:100%;height:100%;object-fit:cover}
   .op-shadow{display:block;position:absolute;z-index:1;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(11,23,18,.4),rgba(11,23,18,0));opacity:0;pointer-events:none}
 }
-@media (min-width:760px) and (prefers-reduced-motion: reduce){.hero2{height:100vh}.op,.op-shadow{display:none}.statement{display:block}}
 /* phones: the delivery photo in Physical work keeps the volunteer's head in the taller crop */
 @media (max-width:759px){.hz img[src$="pickup.jpg"]{object-position:50% 0% !important}}
 /* Beyond the pickups on computers (Mason 2026-11-29): the sideways marble scroll, built by main.js from the lanes.
@@ -628,3 +627,8 @@ main > *:not(.hero){position:relative;z-index:1}
   .rt.rt-h .panel.lane .rt-ch{display:inline}
   .rt.rt-h .panel.lane h3{font-size:clamp(34px,3.6vw,60px)}
 }
+
+/* lite mode for slow computers (motion.js): no film grain, no frosted glass; panels that relied on the glass get a solid tint */
+html.lite .grain{display:none}
+html.lite *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html.lite .tabs{background:rgba(9,20,15,.88)}

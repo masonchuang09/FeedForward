@@ -3,12 +3,14 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { calm, motion } from "./motion.js";
 window.gsap = gsap;
 window.ScrollTrigger = ScrollTrigger;
 window.Lenis = Lenis;
 
 (function(){
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* reduce now means calm (see motion.js): the site still runs; only motion that plays on its own is held still */
+const reduce = calm;
 const hasG = !!window.gsap;
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
@@ -42,7 +44,7 @@ const wordEl = $('#word');
 'FeedForward'.split('').forEach(c => { const s=document.createElement('span'); s.textContent=c; s.setAttribute('aria-hidden','true'); wordEl.appendChild(s); });
 
 /* odometers */
-$$('.odo').forEach(o => { const col=document.createElement('span'); for(let i=0;i<10;i++){const d=document.createElement('span'); d.textContent=i; col.appendChild(d);} o.appendChild(col); if(!hasG||reduce) col.style.transform='translateY(-'+(o.dataset.n*10)+'%)'; });
+$$('.odo').forEach(o => { const col=document.createElement('span'); for(let i=0;i<10;i++){const d=document.createElement('span'); d.textContent=i; col.appendChild(d);} o.appendChild(col); if(!hasG) col.style.transform='translateY(-'+(o.dataset.n*10)+'%)'; });
 
 /* shaders: one program, two canvases (hero, sideways process) with lerped palettes */
 const PAL = {
@@ -100,12 +102,13 @@ function makeShader(c, palFn, scrollFn, activeFn, vig, speed){
   const uV=U('v'), uR=U('r'), uT=U('t'), uM=U('m'), uS=U('s'), uC=[U('c0'),U('c1'),U('c2'),U('c3')];
   let mx=.5,my=.5,tx=.5,ty=.5;
   addEventListener('pointermove', e => { tx=e.clientX/innerWidth; ty=1-e.clientY/innerHeight; });
-  function size(){ const k=Math.min(devicePixelRatio,1.5)*(innerWidth < 760 ? .45 : .7); /* phones: lighter shader so it never competes with a swipe */ c.width=Math.round(c.clientWidth*k); c.height=Math.round(c.clientHeight*k); gl.viewport(0,0,c.width,c.height); }
-  size(); addEventListener('resize', size);
-  const t0 = performance.now();
+  function size(){ const k=Math.min(devicePixelRatio,1.5)*(innerWidth < 760 ? .45 : motion.lite ? .32 : .7); /* phones: lighter shader so it never competes with a swipe */ c.width=Math.round(c.clientWidth*k); c.height=Math.round(c.clientHeight*k); gl.viewport(0,0,c.width,c.height); }
+  size(); addEventListener('resize', size); addEventListener('ff-lite', size);
+  const t0 = performance.now(); let odd = false;
   function frame(now){
     requestAnimationFrame(frame);
     if(!activeFn()) return;
+    if(motion.lite && (odd = !odd)) return;   /* lite: the marble redraws every other frame */
     mx+=(tx-mx)*.04; my+=(ty-my)*.04;
     const P = palFn();
     gl.uniform1f(uV, vig); gl.uniform2f(uR,c.width,c.height); gl.uniform1f(uT, reduce ? 12 : 4 + (now-t0)/1000*speed); gl.uniform2f(uM,mx,my); gl.uniform1f(uS, scrollFn());
@@ -140,8 +143,9 @@ if($('#gl0')) makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < $(
   const letters = $$('#word span'); const st = letters.map(() => ({w:500,d:85}));
   let px=-9999, py=-9999;
   addEventListener('pointermove', e => { px=e.clientX; py=e.clientY; });
+  let seen = false; if($('#word')) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe($('#word'));
   (function loop(){
-    letters.forEach((l,i) => {
+    if(seen) letters.forEach((l,i) => {
       const r=l.getBoundingClientRect(); const dx=px-(r.left+r.width/2), dy=py-(r.top+r.height/2);
       const k=Math.max(0, 1-Math.hypot(dx,dy)/420);
       const tw=reduce?600:380+420*k, td=reduce?85:78+22*k;
@@ -157,7 +161,7 @@ if($('#gl0')) makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < $(
   f.addEventListener('submit', e => { e.preventDefault(); if(!f.reportValidity()) return; f.innerHTML = '<p class="thanks">Thanks. We\'ll email you the meeting date.</p>'; });
 })();
 
-if(!hasG || reduce){ $('#loader') && $('#loader').remove(); return; }
+if(!hasG){ $('#loader') && $('#loader').remove(); return; }
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -174,11 +178,16 @@ if(touch){
 
 /* smooth scroll */
 if(window.Lenis && !touch){
-  const lenis = window.__lenis = new Lenis({lerp:.085, wheelMultiplier:1});
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t*1000));
-  gsap.ticker.lagSmoothing(0);
-  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id=a.getAttribute('href'); if(id.length>1 && $(id)){ e.preventDefault(); lenis.scrollTo($(id), {duration:1.6}); } }));
+  let lenis = null;
+  const tickLenis = t => lenis && lenis.raf(t*1000);
+  if(!motion.lite){
+    lenis = window.__lenis = new Lenis({lerp:.085, wheelMultiplier:1});
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(tickLenis);
+    gsap.ticker.lagSmoothing(0);
+  }
+  addEventListener('ff-lite', () => { if(!lenis) return; gsap.ticker.remove(tickLenis); lenis.destroy(); lenis = window.__lenis = null; gsap.ticker.lagSmoothing(500, 33); });
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id=a.getAttribute('href'); if(id.length>1 && $(id)){ e.preventDefault(); lenis ? lenis.scrollTo($(id), {duration:1.6}) : $(id).scrollIntoView({behavior:'smooth'}); } }));
 }
 
 /* nav hides on the way down, returns on the way up; thin progress line */
@@ -212,6 +221,7 @@ intro.to(counter, {v:100, duration:1.3, ease:'power2.inOut', onUpdate(){ $('#loa
      .to('.tag', {opacity:1, y:0, duration:.9, ease:'power3.out'}, '-=.8')
      .from('.hero2 .hero-foot', {opacity:0, y:16, duration:.9, ease:'power3.out'}, '-=.7')
      .from('.nav', {opacity:0, duration:.8}, '<');
+if(calm) intro.progress(1);
 
 /* cover B idle motion: disc and words drift against the pointer */
 (function(){
@@ -269,7 +279,7 @@ window.__intro = intro;
 gsap.fromTo('#say .w', {opacity:.14}, {opacity:1, ease:'none', stagger:.08, scrollTrigger:{trigger:'.statement', start:'top 70%', end:'bottom 55%', scrub:true}});
 
 /* marquee with scroll velocity */
-const loops = $$('.row').map(r => {
+const loops = calm ? [] : $$('.row').map(r => {
   const dir = +r.dataset.dir;
   return dir > 0 ? gsap.fromTo(r, {xPercent:0}, {xPercent:-50, duration:30, ease:'none', repeat:-1})
                  : gsap.fromTo(r, {xPercent:-50}, {xPercent:0, duration:30, ease:'none', repeat:-1});
@@ -277,7 +287,7 @@ const loops = $$('.row').map(r => {
 const skewTo = gsap.quickTo('.row', 'skewX', {duration:.5, ease:'power3'});
 ScrollTrigger.create({onUpdate(self){
   const v = self.getVelocity(); const k = gsap.utils.clamp(-1,1,v/2500);
-  skewTo(-k*8);
+  if(!calm) skewTo(-k*8);
   loops.forEach(l => { gsap.to(l, {timeScale: 1 + Math.abs(k)*5, duration:.2, overwrite:true}); gsap.to(l, {timeScale:1, duration:1.2, delay:.25, ease:'power2.out'}); });
 }});
 }
@@ -327,9 +337,10 @@ $$('.card .ph img').forEach(img => gsap.fromTo(img, {scale:1.14}, {scale:1, ease
 
 /* photo reel drifts left; speeds up and leans with scroll velocity */
 if($('.reel')){
-const reel = gsap.fromTo('.reel-row', {xPercent:0}, {xPercent:-50, duration:60, ease:'none', repeat:-1});
+if(calm) gsap.fromTo('.reel-row', {xPercent:0}, {xPercent:-25, ease:'none', scrollTrigger:{trigger:'.reel', start:'top bottom', end:'bottom top', scrub:true}});
+const reel = calm ? null : gsap.fromTo('.reel-row', {xPercent:0}, {xPercent:-50, duration:60, ease:'none', repeat:-1});
 const reelSkew = gsap.quickTo('.reel-row', 'skewX', {duration:.6, ease:'power3'});
-ScrollTrigger.create({trigger:'.reel', start:'top bottom', end:'bottom top', onUpdate(self){
+if(reel) ScrollTrigger.create({trigger:'.reel', start:'top bottom', end:'bottom top', onUpdate(self){
   const k = gsap.utils.clamp(-1,1,self.getVelocity()/2500);
   reelSkew(-k*5);
   gsap.to(reel, {timeScale: 1 + Math.abs(k)*6, duration:.2, overwrite:true});

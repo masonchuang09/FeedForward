@@ -67,8 +67,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
   render();
 
   const skip = sec.querySelector('.skip');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-    Object.assign(cam, {intro:0, stat:1, beads:1, i0:1, i1:1, i2:1, o0:1, o1:1, o2:1}); render(); skip.remove(); return; }
   gsap.registerPlugin(ScrollTrigger);
   /* entrance: an ink line draws left to right and writes the title as it goes, the way the lines carry the food */
   gsap.timeline({delay:.2})

@@ -4,10 +4,11 @@
 // and drops away into the marquee. Phones (under 760px) keep the photo reveal in main.js.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { calm, motion } from "./motion.js";
 
 (function(){
   const hero = document.querySelector('.hero2'), op = document.querySelector('.op');
-  if(!hero || !op || innerWidth < 760 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(!hero || !op || innerWidth < 760) return;
   gsap.registerPlugin(ScrollTrigger);
   const stage = hero.querySelector('.stage'), disc = hero.querySelector('.disc'), orbit = hero.querySelector('.orbit');
   const shadow = hero.querySelector('.op-shadow'), stops = [...op.querySelectorAll('.op-stop')];
@@ -17,7 +18,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
      at the exact same size and spot. A stack of dark discs behind the face gives it a rim when it turns. No gradient. */
   const BIG = 640, view = document.createElement('div'); view.className = 'opv'; stage.appendChild(view);
   const plate = document.createElement('div'); plate.className = 'oplate'; view.appendChild(plate);
-  for(let i = 16; i >= 1; i--){ const e = document.createElement('i'); e.className = 'pedge'; e.style.transform = `translateZ(${-i*3}px)`; plate.appendChild(e); }
+  /* the rim: 16 stacked discs 3px apart; lite mode (slow computers) uses 6, the same 48px deep, about half the drawing work */
+  const rim = n => { plate.querySelectorAll('.pedge').forEach(e => e.remove()); const f = plate.firstChild;
+    for(let i = n; i >= 1; i--){ const e = document.createElement('i'); e.className = 'pedge'; e.style.transform = `translateZ(${(-i*48/n).toFixed(1)}px)`; plate.insertBefore(e, f); } };
+  rim(motion.lite ? 6 : 16); addEventListener('ff-lite', () => rim(6));
   const face = disc.querySelector('.mark').cloneNode(true); face.removeAttribute('role'); face.setAttribute('aria-hidden', 'true'); plate.appendChild(face);
   face.querySelectorAll('.mk-f, .mk-k').forEach(g => { g.removeAttribute('style'); g.removeAttribute('transform'); });   /* copied before the fork and knife finish sliding in; show them in place */
 
@@ -49,7 +53,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
   function render(){
     /* P.x/P.y start at the cover logo's own spot (ox, oy), so the hand-off is seamless and the lockup stays as designed */
-    const t = performance.now()/1000, L = P.live*P.go;
+    const t = performance.now()/1000, L = calm ? 0 : P.live*P.go;   /* calm: no idle wobble, it only moves with scrolling */
     const rx = P.rx + Math.sin(t*1.1)*3*L, ry = P.ry + Math.sin(t*.8 + 1)*5*L, y = P.y + Math.sin(t*1.3)*7*L;
     plate.style.transform = `translate3d(${P.x.toFixed(1)}px,${y.toFixed(1)}px,${P.z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${P.rz.toFixed(2)}deg) scale(${(P.s*R*2/BIG).toFixed(4)})`;
     const out = P.go > 0;   /* before the first scroll the cover logo itself shows; after it, the sharp copy */
