@@ -129,7 +129,7 @@ if($('#gl0')) makeShader($('#gl0'), () => PAL.paper, () => 0, () => scrollY < $(
 (function(){
   const cur = $('.cursor'); let x=innerWidth/2,y=innerHeight/2,cx=x,cy=y;
   addEventListener('pointermove', e => { x=e.clientX; y=e.clientY; });
-  (function loop(){ cx+=(x-cx)*.2; cy+=(y-cy)*.2; cur.style.transform=`translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+  (function loop(){ requestAnimationFrame(loop); if(motion.lite) return; /* lite hides the dot, so stop moving it */ cx+=(x-cx)*.2; cy+=(y-cy)*.2; cur.style.transform=`translate(${cx}px,${cy}px)`; })();
   $$('a, button').forEach(a => { a.addEventListener('pointerenter', () => cur.classList.add('big')); a.addEventListener('pointerleave', () => cur.classList.remove('big')); });
   if(reduce) return;
   $$('.mag').forEach(btn => {

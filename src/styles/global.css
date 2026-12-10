@@ -629,3 +629,10 @@ html.lite .grain{display:none}
 html.lite *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
 html.lite .tabs{background:rgba(9,20,15,.88)}
 html.lite .refl,html.lite .pool{display:none}   /* Our story: the mirrored panes and floor doubled the drawing work (27 to 42 fps without them) */
+/* lite: no color-inverting blend layers (nav, side dots, cursor dot, photo tint); they were the costliest thing left to draw (home 39 to 47 fps on the throttled test). The nav and side dots sit on solid pills instead so they stay readable over light and dark sections */
+html.lite *,html.lite *::before,html.lite *::after{mix-blend-mode:normal !important}
+html.lite .cursor,html.lite .ph::before{display:none}
+html.lite .brand,html.lite .getin{background:rgba(9,20,15,.88);border-radius:999px;padding:9px 18px}
+html.lite .getin{border-color:transparent}
+html.lite .jump i{box-shadow:0 0 0 2px rgba(9,20,15,.55)}
+html.lite .jump span{text-shadow:0 1px 10px rgba(9,20,15,.95)}
