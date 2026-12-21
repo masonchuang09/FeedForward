@@ -8,4 +8,6 @@ export const external = [
   { name: "Paul Sirianni", role: "Co-Leader", photo: "/img/team/paul-sirianni.jpg" },
 ];
 
-export const internal = [];
+export const internal = [
+  { name: "Isabella Pineda Fernandez", photo: "/img/team/isabella-pineda-fernandez.jpg" },
+];
