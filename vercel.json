@@ -1,3 +1,9 @@
 {
-  "framework": "astro"
+  "framework": "astro",
+  "redirects": [
+    { "source": "/Contact.dc.html", "destination": "/get-involved", "permanent": true },
+    { "source": "/Our-Work.dc.html", "destination": "/", "permanent": true },
+    { "source": "/Partners.dc.html", "destination": "/partners", "permanent": true },
+    { "source": "/The(.*)Team.dc.html", "destination": "/team", "permanent": true }
+  ]
 }
