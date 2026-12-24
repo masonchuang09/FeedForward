@@ -11,7 +11,7 @@ const { title = "FeedForward", description = "Student-run food recovery and advo
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="/img/og.png" />
+    <meta property="og:image" content={new URL("/img/og.png", Astro.site).href} />
     <meta name="theme-color" content="#E7EBE3" />
     <link rel="icon" href="/img/logo.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
