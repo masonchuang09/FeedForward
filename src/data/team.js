@@ -10,5 +10,5 @@ export const external = [
 
 export const internal = [
   { name: "Isabella Pineda Fernandez", role: "Co-Leader", photo: "/img/team/isabella-pineda-fernandez.jpg" },
-  { name: "Kalyn Grice", photo: "/img/team/kalyn-grice.jpg" },
+  { name: "Kalyn Grice", role: "Co-Leader", photo: "/img/team/kalyn-grice.jpg" },
 ];
