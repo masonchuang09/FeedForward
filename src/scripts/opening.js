@@ -79,7 +79,7 @@ import { calm, motion } from "./motion.js";
     /* 1. the words part and the plate lifts off the page, tilting like it was picked up */
     tl.fromTo('.l1 > span', {xPercent:0, opacity:1}, {xPercent:-70, opacity:0, ease:'power2.in', duration:.8}, 0)
       .fromTo('.l2 > span', {xPercent:0, opacity:1}, {xPercent:70, opacity:0, ease:'power2.in', duration:.8}, 0)
-      .fromTo('.tag, .hero2 .hero-foot', {opacity:1}, {opacity:0, duration:.4}, 0)
+      .fromTo('.tag, .hero2 .hero-foot', {autoAlpha:1}, {autoAlpha:0, duration:.4}, 0)
       .to(orbit, {opacity:0, duration:.4}, 0)
       .to(P, {go:1, duration:.01}, 0)
       .to(P, {s:1.35*K, rx:20, x:0, y:-H*.03, live:1, duration:1}, 0);

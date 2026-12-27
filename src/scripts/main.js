@@ -261,7 +261,7 @@ window.__intro = intro;
   const tl = gsap.timeline(phone ? {paused:true} : {scrollTrigger:{trigger:'.hero2', start:'top top', end:'bottom bottom', scrub:1, invalidateOnRefresh:true, onRefreshInit:measure}});
     tl.fromTo('.l1 > span', {xPercent:0, opacity:1}, {xPercent:-70, opacity:0, ease:'power2.in', duration:.35}, 0)
       .fromTo('.l2 > span', {xPercent:0, opacity:1}, {xPercent:70, opacity:0, ease:'power2.in', duration:.35}, 0)
-      .fromTo('.tag, .hero2 .hero-foot', {opacity:1, y:0}, {opacity:0, duration:.2}, 0)
+      .fromTo('.tag, .hero2 .hero-foot', {autoAlpha:1, y:0}, {autoAlpha:0, duration:.2}, 0)
       .to(clip, {r:() => r0, duration:.12, ease:'none', onUpdate:setClip}, .08)
       .fromTo('.disc', {scale:1, opacity:1}, {scale:.6, opacity:0, duration:.22, ease:'power2.in', immediateRender:false}, .18)
       .to(clip, {r:() => r1, duration:.55, ease:'power2.inOut', onUpdate:setClip}, .22)

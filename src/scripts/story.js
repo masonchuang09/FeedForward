@@ -101,8 +101,8 @@ import { calm, motion } from "./motion.js";
   /* 1. (Mason 2026-11-29) a full-screen "Our story"; it clears to the whole timeline nearly head on with only the dotted
      path; one point of light ignites and a short burst of laser reaches the first moment; the camera zooms in on it head on,
      and only then starts moving around the panes in 3D, following the laser */
-  /* the title's letters rise out of a blur when the page opens */
-  gsap.fromTo(chars, {yPercent:70, opacity:0, filter:'blur(14px)'}, {yPercent:0, opacity:1, filter:'blur(0px)', duration:1.4, stagger:.06, ease:'expo.out', delay:.25});
+  /* the title's letters rise out of a blur as you scroll down to it from the film */
+  gsap.fromTo(chars, {yPercent:70, opacity:0, filter:'blur(14px)'}, {yPercent:0, opacity:1, filter:'blur(0px)', duration:1.4, stagger:.06, ease:'expo.out', scrollTrigger:{trigger:sec, start:'top 55%', once:true}});
   tl.to(cam, {intro:0, duration:1, ease:'power2.in'}, .2)
     .to(cam, {ignite:1, duration:.5, ease:'power2.out'}, 1.3)
     .to(cam, {draw:upTo(0), duration:.5, ease:'power2.out'}, 1.65)

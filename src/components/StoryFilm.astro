@@ -1,0 +1,68 @@
+  <!-- The story film, at the very top of Our story (Mason 2026-12-26: it plays by itself, then you scroll to the timeline).
+       Browsers only let a film start by itself with the sound off, so it starts silent with a clear "Play with sound"
+       button, which starts it over with the sound on. Arriving from Home's "Watch our story" tries the sound right away. -->
+  <section class="sfilm" id="film" aria-label="Our story, the film">
+    <video playsinline muted preload="none" data-poster="/video/our-story.jpg" data-big="/video/our-story.mp4" data-small="/video/our-story-720.mp4" aria-label="FeedForward's story, a 1 minute 17 second film"></video>
+    <div class="sf-ctl">
+      <button class="sf-sound" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3L10.5 4v12L6 12.5H3z" fill="currentColor"/><path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Play with sound</button>
+      <button class="sf-pause" type="button" hidden>Pause</button>
+    </div>
+    <a class="sf-next" href="#flight">Timeline<i aria-hidden="true">↓</i></a>
+  </section>
+<script>
+  import { calm, motion } from "../scripts/motion.js";
+  const sec = document.querySelector<HTMLElement>(".sfilm")!, video = sec.querySelector("video")!;
+  const ctl = sec.querySelector<HTMLElement>(".sf-ctl")!, sound = sec.querySelector<HTMLButtonElement>(".sf-sound")!, pause = sec.querySelector<HTMLButtonElement>(".sf-pause")!;
+  const saver = (navigator as any).connection?.saveData;
+  let away = false;   /* paused by scrolling past it, not by the visitor */
+  const load = () => { if (!video.src) video.src = (video.clientWidth > 1300 && !motion.lite ? video.dataset.big : video.dataset.small)!; };
+  const still = () => { video.poster = video.dataset.poster!; pause.hidden = true; };
+  async function withSound() {
+    load(); video.muted = false; video.currentTime = 0;
+    await video.play();
+    video.controls = true; ctl.hidden = true;
+  }
+  async function silent() {
+    load(); video.muted = true;
+    try { await video.play(); pause.hidden = false; } catch { still(); }
+  }
+  sound.addEventListener("click", () => { withSound().then(() => video.focus({ preventScroll: true })).catch(() => {}); });
+  pause.addEventListener("click", () => { video.paused ? video.play() : video.pause(); });
+  /* the last second fades to black: rest on the finished board instead, and the next play starts from the top */
+  let done = false;
+  video.addEventListener("ended", () => { done = true; video.currentTime = 73.5; });
+  video.addEventListener("play", () => { if (done) { done = false; video.currentTime = 0; } });
+  const label = () => { pause.textContent = done ? "Replay" : video.paused ? "Play" : "Pause"; };
+  for (const e of ["play", "pause", "ended"]) video.addEventListener(e, label);
+  if (location.hash === "#film") withSound().catch(() => calm || saver ? still() : silent());
+  else if (calm || saver) still();
+  else silent();
+  /* scrolled past: stop, and carry on from the same spot when they come back */
+  new IntersectionObserver(([e]) => {
+    if (document.fullscreenElement) return;
+    if (!e.isIntersecting && !video.paused) { away = true; video.pause(); }
+    else if (e.isIntersecting && away) { away = false; video.play().catch(() => {}); }
+  }, { threshold: .25 }).observe(sec);
+</script>
+<style is:global>
+.sfilm{position:relative;height:100vh;height:100svh;box-sizing:border-box;padding-top:72px;display:flex;align-items:center;justify-content:center;background:#000;color:var(--chalk);container-type:size}
+/* the whole picture, never cropped, below the tabs so nothing sits on top of it */
+.sfilm video{display:block;width:min(100cqw,calc((100cqh - 12px)*16/9));height:auto;aspect-ratio:16/9;background:#000}
+.sf-ctl{position:absolute;left:20px;bottom:24px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:10px}
+.sf-ctl[hidden],.sf-ctl [hidden]{display:none}
+.sf-ctl button{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid rgba(231,235,227,.4);background:rgba(6,17,12,.75);color:var(--chalk);font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
+.sf-ctl button:hover{border-color:var(--chalk)}
+.sf-ctl .sf-sound{background:var(--chalk);border-color:var(--chalk);color:var(--ink);font-weight:500}
+.sf-ctl .sf-sound:hover{background:#fff}
+.sf-sound svg{width:18px;height:18px}
+.sf-next{position:absolute;right:20px;bottom:24px;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--chalk);text-decoration:none}
+.sf-next:hover{text-decoration:underline;text-underline-offset:4px}
+.sf-next i{font-style:normal}
+@media (max-width:759px){
+  .sfilm{height:auto;padding:84px 0 28px;flex-direction:column;align-items:stretch;container-type:inline-size}
+  .sfilm video{width:100%}
+  .sf-ctl{position:static;flex-direction:row;padding:18px var(--gutR) 0 var(--gut)}
+  .sf-ctl[hidden]{display:flex;visibility:hidden}
+  .sf-next{display:none}
+}
+</style>
