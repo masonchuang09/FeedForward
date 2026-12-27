@@ -1,14 +1,14 @@
   <!-- The story film, at the very top of Our story (Mason 2026-12-26: it plays by itself, then you scroll to the timeline).
-       Browsers only let a film start by itself with the sound off, so it starts silent with a clear "Play with sound"
+       Browsers only let a film start by itself with the sound off, so it starts silent with a clear "Watch with sound"
        button, which starts it over with the sound on. Arriving from Home's "Watch our story" tries the sound right away. -->
-  <section class="sfilm" id="film" aria-label="Our story, the film">
+  <section class="sfilm start" id="film" aria-label="Our story, the film">
     <div class="sf-box">
       <video playsinline muted preload="none" data-poster="/video/our-story.jpg" data-big="/video/our-story.mp4" data-small="/video/our-story-720.mp4" aria-label="FeedForward's story, a 1 minute 17 second film"></video>
       <!-- silent viewing only: shows how short the film is, and drags to go back. The real player has its own -->
       <input class="sf-line" type="range" min="0" max="76.5" step="0.25" value="0" aria-label="Move through the film" hidden>
     </div>
     <div class="sf-ctl">
-      <button class="sf-sound" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3L10.5 4v12L6 12.5H3z" fill="currentColor"/><path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Play with sound</button>
+      <button class="sf-sound" type="button"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0l8 5-8 5z" fill="currentColor"/></svg>Watch with sound<span class="sf-len">1:17</span></button>
       <button class="sf-pause" type="button" hidden>Pause</button>
     </div>
     <a class="sf-next" href="#flight">Timeline<i aria-hidden="true">↓</i></a>
@@ -17,6 +17,14 @@
   import { motion } from "../scripts/motion.js";
   const sec = document.querySelector<HTMLElement>(".sfilm")!, video = sec.querySelector("video")!;
   const ctl = sec.querySelector<HTMLElement>(".sf-ctl")!, sound = sec.querySelector<HTMLButtonElement>(".sf-sound")!, pause = sec.querySelector<HTMLButtonElement>(".sf-pause")!, line = sec.querySelector<HTMLInputElement>(".sf-line")!;
+  /* the first seconds are a still pear on black and don't look like a video (Mason's dad scrolled right past, 2026-12-27),
+     so the button starts big in the middle; once the film is clearly moving it slides to its corner */
+  const settle = (slide: boolean) => {
+    if (!sec.classList.contains("start")) return;
+    const a = sound.getBoundingClientRect(); sec.classList.remove("start");
+    const b = sound.getBoundingClientRect();
+    if (slide && b.width) ctl.animate([{ transformOrigin: "0 100%", transform: `translate(${a.left - b.left}px,${a.bottom - b.bottom}px) scale(${a.width / b.width})` }, { transformOrigin: "0 100%", transform: "none" }], { duration: 700, easing: "cubic-bezier(.7,0,.2,1)" });
+  };
   const saver = (navigator as any).connection?.saveData;
   let away = false;   /* paused by scrolling past it, not by the visitor */
   const load = () => { if (!video.src) video.src = (video.clientWidth > 1300 && !motion.lite ? video.dataset.big : video.dataset.small)!; };
@@ -24,7 +32,7 @@
   async function withSound() {
     load(); video.muted = false; video.currentTime = 0;
     await video.play();
-    video.controls = true; ctl.hidden = true; line.hidden = true;
+    settle(false); video.controls = true; ctl.hidden = true; line.hidden = true;
   }
   async function silent() {
     load(); video.muted = true;
@@ -44,6 +52,7 @@
     line.value = String(t); line.style.setProperty("--p", (t / d * 100).toFixed(2) + "%");
     line.setAttribute("aria-valuetext", `${Math.round(t)} of ${Math.round(d)} seconds`);
   };
+  video.addEventListener("timeupdate", () => { if (video.currentTime > 6) settle(true); });
   const seek = (t: number) => { done = false; video.currentTime = Math.max(0, Math.min(t, (video.duration || 76.5) - .1)); label(); draw(); };
   line.addEventListener("input", () => seek(+line.value));
   line.addEventListener("keydown", e => {
@@ -83,15 +92,27 @@
 .sf-ctl button:hover{border-color:var(--chalk)}
 .sf-ctl .sf-sound{background:var(--chalk);border-color:var(--chalk);color:var(--ink);font-weight:500}
 .sf-ctl .sf-sound:hover{background:#fff}
-.sf-sound svg{width:18px;height:18px}
+.sf-sound svg{flex:none;width:12px;height:12px}
+.sf-len{display:none;font-weight:400;opacity:.65;font-variant-numeric:tabular-nums}
+.sf-next{transition:opacity .5s}
+.start .sf-next{opacity:0;pointer-events:none}
+.start .sf-len{display:inline}
+.start .sf-ctl{left:0;right:0;bottom:max(44px,9cqh);flex-direction:row;align-items:center;justify-content:center;gap:14px}
+.start .sf-ctl .sf-sound{min-height:64px;padding:14px 32px;gap:14px;font-size:21px}
+.start .sf-sound svg{width:17px;height:17px}
 .sf-next{position:absolute;right:20px;bottom:24px;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--chalk);text-decoration:none}
 .sf-next:hover{text-decoration:underline;text-underline-offset:4px}
 .sf-next i{font-style:normal}
+@media (max-width:350px){.sfilm .sf-len{display:none}}
 @media (max-width:759px){
   .sfilm{height:auto;padding:84px 0 28px;flex-direction:column;align-items:stretch;container-type:inline-size}
   .sf-box{width:100%}
   .sf-line{bottom:-34px;height:44px;left:var(--gut);width:calc(100% - var(--gut) - var(--gutR));--h:4px}
   .sf-ctl{position:static;flex-direction:row;padding:40px var(--gutR) 0 var(--gut)}
+  .sf-ctl,.start .sf-ctl{justify-content:flex-start;gap:8px}
+  .sf-ctl .sf-sound,.start .sf-ctl .sf-sound{flex:1;min-width:0;justify-content:center;min-height:56px;padding:10px 12px;gap:8px;font-size:17px}
+  .sf-ctl .sf-pause{min-height:56px;padding:10px 14px}
+  .sf-len{display:inline}
   .sf-ctl[hidden]{display:flex;visibility:hidden}
   .sf-next{display:none}
 }
