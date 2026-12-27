@@ -1,0 +1,28 @@
+  <!-- One Bagel, opened by the small "See what a pickup looks like" line on the first Get involved card. Kept quiet on
+       purpose (Mason 2026-12-26): the Our story film uses some of the same scenes. Nothing downloads until it opens. -->
+  <dialog class="film" id="pickup-film" aria-label="What a pickup looks like">
+    <button class="film-x" type="button">Close</button>
+    <video controls playsinline preload="none" data-poster="/video/one-bagel.jpg" data-src="/video/one-bagel.mp4"></video>
+  </dialog>
+<script>
+  const film = document.querySelector<HTMLDialogElement>("#pickup-film")!, video = film.querySelector("video")!;
+  const lenis = () => (window as any).__lenis;
+  document.querySelector(".film-open")!.addEventListener("click", () => {
+    if (!video.src) { video.poster = video.dataset.poster!; video.src = video.dataset.src!; }
+    film.showModal(); lenis()?.stop();
+    video.currentTime = 0; video.play().catch(() => {});
+  });
+  film.addEventListener("close", () => { video.pause(); lenis()?.start(); });
+  /* the Close button, or a click on the dark area around the film */
+  film.addEventListener("click", e => { if (e.target !== video) film.close(); });
+</script>
+<style is:global>
+.film-open{align-self:flex-start;padding:6px 0;border:0;background:none;color:inherit;font:inherit;font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;cursor:pointer}
+.film-open:hover{text-decoration-thickness:2px}
+.film-open:focus-visible{outline-color:var(--ink)}
+.film{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(6,17,12,.94);color:var(--chalk);overscroll-behavior:contain;touch-action:none}
+.film[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.film video{display:block;width:min(1100px,92vw,calc((100vh - 140px)*16/9));height:auto;aspect-ratio:16/9;background:#000;border-radius:8px}
+.film-x{align-self:center;order:2;min-height:44px;padding:8px 20px;border:1px solid rgba(231,235,227,.35);border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer}
+.film-x:hover{border-color:var(--chalk)}
+</style>
