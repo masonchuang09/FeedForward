@@ -10,7 +10,7 @@
     <a class="sf-next" href="#flight">Timeline<i aria-hidden="true">↓</i></a>
   </section>
 <script>
-  import { calm, motion } from "../scripts/motion.js";
+  import { motion } from "../scripts/motion.js";
   const sec = document.querySelector<HTMLElement>(".sfilm")!, video = sec.querySelector("video")!;
   const ctl = sec.querySelector<HTMLElement>(".sf-ctl")!, sound = sec.querySelector<HTMLButtonElement>(".sf-sound")!, pause = sec.querySelector<HTMLButtonElement>(".sf-pause")!;
   const saver = (navigator as any).connection?.saveData;
@@ -34,8 +34,10 @@
   video.addEventListener("play", () => { if (done) { done = false; video.currentTime = 0; } });
   const label = () => { pause.textContent = done ? "Replay" : video.paused ? "Play" : "Pause"; };
   for (const e of ["play", "pause", "ended"]) video.addEventListener(e, label);
-  if (location.hash === "#film") withSound().catch(() => calm || saver ? still() : silent());
-  else if (calm || saver) still();
+  if (location.hash === "#film") withSound().catch(() => saver ? still() : silent());
+  /* it also starts by itself with Windows animations off (Mason 2026-12-27: common on school laptops); Pause is always there.
+     Only a data saver setting gets the still picture instead */
+  else if (saver) still();
   else silent();
   /* scrolled past: stop, and carry on from the same spot when they come back */
   new IntersectionObserver(([e]) => {

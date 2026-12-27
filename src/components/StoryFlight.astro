@@ -2,7 +2,7 @@
        (story.js builds it from the Timeline events). Phones skip it and get the Timeline swipe strip. -->
   <section class="story3d" id="flight" aria-label="What we've done so far">
     <div class="view"><div class="world"></div></div>
-    <div class="st-intro"><h2>Our story</h2></div>
+    <div class="st-intro"><h2>Timeline</h2></div>
     <div class="hud" aria-hidden="true"></div>
     <div class="end"><a class="btn mag" href="/get-involved"><span>Get involved</span></a></div>
     <button class="skip" type="button">Skip</button>
@@ -43,7 +43,7 @@
 .story3d .skip:hover,.story3d .skip:focus-visible{color:var(--chalk);border-color:rgba(231,235,227,.5);outline:none}
 /* the opening card: a huge "Our story" whose letters rise in, then recede as the timeline appears */
 .story3d .st-intro{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(28px,4vw,56px);pointer-events:none;transform-origin:50% 50%}
-.story3d .st-intro h2{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(120px,17vw,300px);line-height:.85;letter-spacing:-.045em;font-variation-settings:'wdth' 78;color:var(--chalk)}
+.story3d .st-intro h2{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(120px,17vw,300px);line-height:.85;letter-spacing:-.008em;font-variation-settings:'wdth' 78;color:var(--chalk)}
 .story3d .st-intro .ch{display:inline-block;will-change:transform,opacity}
 .story3d .node{opacity:.35;transition:opacity .5s}
 .story3d .node.lit{opacity:1;animation:nodehit .8s cubic-bezier(.2,.9,.3,1)}

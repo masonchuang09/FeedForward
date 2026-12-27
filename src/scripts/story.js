@@ -70,7 +70,7 @@ import { calm, motion } from "./motion.js";
     end.classList.toggle('on', cam.end > .5);
     /* the title recedes into the dark as you scroll: it shrinks a little, its letters spread and go soft */
     const out = 1 - cam.intro; intro.style.opacity = cam.intro.toFixed(3); intro.style.transform = `scale(${(1 - out*.12).toFixed(3)})`;
-    introH.style.letterSpacing = (-.045 + out*.14).toFixed(4) + 'em'; introH.style.filter = out > .01 ? `blur(${(out*8).toFixed(1)}px)` : 'none';
+    introH.style.letterSpacing = (-.008 + out*.14).toFixed(4) + 'em'; introH.style.filter = out > .01 ? `blur(${(out*8).toFixed(1)}px)` : 'none';
     view.style.opacity = (1 - cam.intro).toFixed(3);   /* on the wrapper, not .world: opacity on a 3D element flattens it */
     saber.style.transform = `translate3d(${START}px,0px,0px) scaleX(${cam.draw})`;
     saberR.style.transform = `translate3d(${START}px,${2*FLOOR}px,0px) scaleX(${cam.draw})`;
