@@ -445,6 +445,9 @@ main > *:not(.hero){position:relative;z-index:1}
 .word{margin-top:clamp(60px,10vw,140px);font-family:var(--display);font-size:clamp(52px,15.2vw,260px);line-height:.8;letter-spacing:-.045em;white-space:nowrap;text-align:center}
 .word span{display:inline-block;font-variation-settings:'wght' var(--w,500),'wdth' var(--d,85);transition:color .4s}
 .legal{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;font-size:13px;color:#4A574F}
+.legal .reach{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.legal .reach a{color:inherit;text-underline-offset:4px;padding:10px 0;margin:-10px 0}
+.legal .reach a:hover{color:var(--ink)}
 
 /* cursor */
 .cursor{position:fixed;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#E7EBE3;mix-blend-mode:difference;pointer-events:none;z-index:200;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),margin .35s cubic-bezier(.2,.8,.2,1)}
