@@ -1,28 +1,72 @@
-  <!-- One Bagel, opened by the small "See what a pickup looks like" line on the first Get involved card. Kept quiet on
-       purpose (Mason 2026-12-26): the Our story film uses some of the same scenes. Nothing downloads until it opens. -->
-  <dialog class="film" id="pickup-film" aria-label="What a pickup looks like">
-    <button class="film-x" type="button">Close</button>
-    <video controls playsinline preload="none" data-poster="/video/one-bagel.jpg" data-src="/video/one-bagel.mp4"></video>
-  </dialog>
+      <!-- One Bagel on the first Get involved card: a small frame that grows to fill the card when you press play
+           (Mason 2026-12-26: a link that opened a window was too subtle). The film only downloads once it is clicked. -->
+      <div class="film">
+        <p class="film-t" id="film-t">See what a pickup looks like</p>
+        <button class="film-open" type="button" aria-label="Play: see what a pickup looks like, 36 seconds">
+          <img src="/video/one-bagel-small.jpg" alt="" width="560" height="315">
+          <span class="film-play" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M1.5 0l8 5-8 5z"/></svg></span>
+          <span class="film-len" aria-hidden="true">0:36</span>
+        </button>
+      </div>
+      <div class="film-big" role="group" aria-labelledby="film-t" hidden>
+        <video controls playsinline preload="none" poster="/video/one-bagel-small.jpg" data-src="/video/one-bagel.mp4"></video>
+        <button class="film-x" type="button">Close</button>
+      </div>
 <script>
-  const film = document.querySelector<HTMLDialogElement>("#pickup-film")!, video = film.querySelector("video")!;
-  const lenis = () => (window as any).__lenis;
-  document.querySelector(".film-open")!.addEventListener("click", () => {
-    if (!video.src) { video.poster = video.dataset.poster!; video.src = video.dataset.src!; }
-    film.showModal(); lenis()?.stop();
+  import { calm } from "../scripts/motion.js";
+  const open = document.querySelector<HTMLButtonElement>(".film-open")!, big = document.querySelector<HTMLElement>(".film-big")!;
+  const card = big.closest<HTMLElement>(".card")!, video = big.querySelector("video")!, x = big.querySelector<HTMLButtonElement>(".film-x")!;
+  const next = card.nextElementSibling as HTMLElement;
+  let anim: Animation | undefined;
+  /* the player always covers the card; it is clipped to the little frame, then the clip opens out to the card's edges */
+  const fromFrame = () => {
+    const c = card.getBoundingClientRect(), f = open.getBoundingClientRect(), k = card.offsetWidth / c.width;
+    return `inset(${(f.top - c.top)*k}px ${(c.right - f.right)*k}px ${(c.bottom - f.bottom)*k}px ${(f.left - c.left)*k}px round 12px)`;
+  };
+  const grow = (out: boolean) => {
+    const a = fromFrame(), b = "inset(0px 0px 0px 0px round 28px)";
+    anim?.cancel();
+    return anim = big.animate({ clipPath: out ? [a, b] : [b, a] }, { duration: calm ? 0 : out ? 650 : 400, easing: "cubic-bezier(.7,0,.2,1)" });
+  };
+  function shut(refocus: boolean) {
+    if (big.hidden || big.dataset.closing) return;
+    big.dataset.closing = "1"; video.pause();
+    grow(false).onfinish = () => { big.hidden = true; delete big.dataset.closing; if (refocus) open.focus({ preventScroll: true }); };
+  }
+  open.addEventListener("click", () => {
+    if (!big.hidden) return;
+    if (!video.src) video.src = video.dataset.src!;
+    big.hidden = false; grow(true);
     video.currentTime = 0; video.play().catch(() => {});
+    x.focus({ preventScroll: true });
   });
-  film.addEventListener("close", () => { video.pause(); lenis()?.start(); });
-  /* the Close button, or a click on the dark area around the film */
-  film.addEventListener("click", e => { if (e.target !== video) film.close(); });
+  x.addEventListener("click", () => shut(true));
+  big.addEventListener("keydown", e => { if (e.key === "Escape") shut(true); });
+  video.addEventListener("ended", () => { if (document.fullscreenElement) document.exitFullscreen(); shut(true); });
+  /* scrolled on to the next card, or back up past this one: stop the film so it isn't playing out of sight */
+  addEventListener("scroll", () => {
+    if (big.hidden || document.fullscreenElement) return;
+    if (next.getBoundingClientRect().top < innerHeight*.45 || card.getBoundingClientRect().top > innerHeight*.8) shut(false);
+  }, { passive: true });
 </script>
 <style is:global>
-.film-open{align-self:flex-start;padding:6px 0;border:0;background:none;color:inherit;font:inherit;font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;cursor:pointer}
-.film-open:hover{text-decoration-thickness:2px}
+.film{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.card .film-t{font-size:16px;font-weight:500}
+.film-open{position:relative;display:block;width:230px;aspect-ratio:16/9;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--moss);cursor:pointer}
+.film-open img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .film-open:focus-visible{outline-color:var(--ink)}
-.film{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(6,17,12,.94);color:var(--chalk);overscroll-behavior:contain;touch-action:none}
-.film[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.film video{display:block;width:min(1100px,92vw,calc((100vh - 140px)*16/9));height:auto;aspect-ratio:16/9;background:#000;border-radius:8px}
-.film-x{align-self:center;order:2;min-height:44px;padding:8px 20px;border:1px solid rgba(231,235,227,.35);border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer}
+.film-play{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--chalk);color:var(--ink);transition:transform .3s}
+.film-play svg{width:15px;height:15px;margin-left:2px;fill:currentColor}
+.film-len{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(6,17,12,.8);color:var(--chalk);font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+@media (hover:hover){.film-open:hover img{transform:scale(1.05)}.film-open:hover .film-play{transform:scale(1.1)}}
+.film-big{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;container-type:size;background:var(--moss);color:var(--chalk)}
+.film-big[hidden]{display:none}
+/* the film at its own shape, as big as fits, so its controls sit on the picture and not at the far edge of the card */
+.film-big video{display:block;width:min(100cqw,calc(100cqh*16/9));height:auto;aspect-ratio:16/9;background:#000}
+.film-x{position:absolute;right:16px;top:16px;min-height:44px;padding:8px 18px;border:1px solid rgba(231,235,227,.4);border-radius:999px;background:rgba(6,17,12,.7);color:inherit;font:inherit;font-size:15px;cursor:pointer}
 .film-x:hover{border-color:var(--chalk)}
+/* phones and short laptop screens: the drifting food names give their room to the film, so Set up a pickup stays on screen */
+@media (max-width:760px),(max-height:800px){.card:nth-of-type(1) > .tick{display:none}.card:nth-of-type(1) > .cta{margin-top:auto}}
+@media (max-width:760px){.film-open{width:200px}.card:nth-of-type(1) > .ph{aspect-ratio:2/1}.card:nth-of-type(1) .btn{flex:none;white-space:nowrap}.card:nth-of-type(1) .cta{gap:16px}}
+@media (max-width:760px) and (max-height:780px){.film-open{width:170px}.card:nth-of-type(1) > .ph{aspect-ratio:3/1}}
 </style>

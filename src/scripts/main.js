@@ -352,7 +352,8 @@ if(reel) ScrollTrigger.create({trigger:'.reel', start:'top bottom', end:'bottom 
 const cards = $$('.card');
 cards.forEach((c,i) => {
   const next = cards[i+1]; if(!next) return;
-  gsap.to(c, {scale:.9, filter:'brightness(.55)', ease:'none', scrollTrigger:{trigger:next, start:'top bottom', end:'top 20%', scrub:true}});
+  /* starts from an explicit brightness(1): from "none" GSAP counts up from 0, so the card snapped to black */
+  gsap.fromTo(c, {scale:1, filter:'brightness(1)'}, {scale:.9, filter:'brightness(.55)', ease:'none', scrollTrigger:{trigger:next, start:'top bottom', end:'top 20%', scrub:true}});
 });
 cards.forEach(c => gsap.from(c.querySelector('h3'), {yPercent:40, opacity:0, duration:1.1, ease:'expo.out', scrollTrigger:{trigger:c, start:'top 75%'}}));
 
