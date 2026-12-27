@@ -2,7 +2,11 @@
        Browsers only let a film start by itself with the sound off, so it starts silent with a clear "Play with sound"
        button, which starts it over with the sound on. Arriving from Home's "Watch our story" tries the sound right away. -->
   <section class="sfilm" id="film" aria-label="Our story, the film">
-    <video playsinline muted preload="none" data-poster="/video/our-story.jpg" data-big="/video/our-story.mp4" data-small="/video/our-story-720.mp4" aria-label="FeedForward's story, a 1 minute 17 second film"></video>
+    <div class="sf-box">
+      <video playsinline muted preload="none" data-poster="/video/our-story.jpg" data-big="/video/our-story.mp4" data-small="/video/our-story-720.mp4" aria-label="FeedForward's story, a 1 minute 17 second film"></video>
+      <!-- silent viewing only: shows how short the film is, and drags to go back. The real player has its own -->
+      <input class="sf-line" type="range" min="0" max="76.5" step="0.25" value="0" aria-label="Move through the film" hidden>
+    </div>
     <div class="sf-ctl">
       <button class="sf-sound" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3L10.5 4v12L6 12.5H3z" fill="currentColor"/><path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Play with sound</button>
       <button class="sf-pause" type="button" hidden>Pause</button>
@@ -12,7 +16,7 @@
 <script>
   import { motion } from "../scripts/motion.js";
   const sec = document.querySelector<HTMLElement>(".sfilm")!, video = sec.querySelector("video")!;
-  const ctl = sec.querySelector<HTMLElement>(".sf-ctl")!, sound = sec.querySelector<HTMLButtonElement>(".sf-sound")!, pause = sec.querySelector<HTMLButtonElement>(".sf-pause")!;
+  const ctl = sec.querySelector<HTMLElement>(".sf-ctl")!, sound = sec.querySelector<HTMLButtonElement>(".sf-sound")!, pause = sec.querySelector<HTMLButtonElement>(".sf-pause")!, line = sec.querySelector<HTMLInputElement>(".sf-line")!;
   const saver = (navigator as any).connection?.saveData;
   let away = false;   /* paused by scrolling past it, not by the visitor */
   const load = () => { if (!video.src) video.src = (video.clientWidth > 1300 && !motion.lite ? video.dataset.big : video.dataset.small)!; };
@@ -20,11 +24,11 @@
   async function withSound() {
     load(); video.muted = false; video.currentTime = 0;
     await video.play();
-    video.controls = true; ctl.hidden = true;
+    video.controls = true; ctl.hidden = true; line.hidden = true;
   }
   async function silent() {
     load(); video.muted = true;
-    try { await video.play(); pause.hidden = false; } catch { still(); }
+    try { await video.play(); pause.hidden = false; line.hidden = false; } catch { still(); }
   }
   sound.addEventListener("click", () => { withSound().then(() => video.focus({ preventScroll: true })).catch(() => {}); });
   pause.addEventListener("click", () => { video.paused ? video.play() : video.pause(); });
@@ -34,6 +38,21 @@
   video.addEventListener("play", () => { if (done) { done = false; video.currentTime = 0; } });
   const label = () => { pause.textContent = done ? "Replay" : video.paused ? "Play" : "Pause"; };
   for (const e of ["play", "pause", "ended"]) video.addEventListener(e, label);
+  /* the progress line follows the film, and dragging, clicking or the arrow keys (5 seconds) move the film */
+  const draw = () => {
+    const t = video.currentTime, d = video.duration || 76.5;
+    line.value = String(t); line.style.setProperty("--p", (t / d * 100).toFixed(2) + "%");
+    line.setAttribute("aria-valuetext", `${Math.round(t)} of ${Math.round(d)} seconds`);
+  };
+  const seek = (t: number) => { done = false; video.currentTime = Math.max(0, Math.min(t, (video.duration || 76.5) - .1)); label(); draw(); };
+  line.addEventListener("input", () => seek(+line.value));
+  line.addEventListener("keydown", e => {
+    const by = ({ ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 } as Record<string, number>)[e.key];
+    if (by) { e.preventDefault(); seek(video.currentTime + by); }
+  });
+  video.addEventListener("seeked", draw);
+  const run = () => { if (line.hidden && video.controls) return; draw(); if (!video.paused) requestAnimationFrame(run); };
+  video.addEventListener("play", () => requestAnimationFrame(run));
   if (location.hash === "#film") withSound().catch(() => saver ? still() : silent());
   /* it also starts by itself with Windows animations off (Mason 2026-12-27: common on school laptops); Pause is always there.
      Only a data saver setting gets the still picture instead */
@@ -49,7 +68,15 @@
 <style is:global>
 .sfilm{position:relative;height:100vh;height:100svh;box-sizing:border-box;padding-top:72px;display:flex;align-items:center;justify-content:center;background:#000;color:var(--chalk);container-type:size}
 /* the whole picture, never cropped, below the tabs so nothing sits on top of it */
-.sfilm video{display:block;width:min(100cqw,calc((100cqh - 12px)*16/9));height:auto;aspect-ratio:16/9;background:#000}
+.sf-box{position:relative;width:min(100cqw,calc((100cqh - 12px)*16/9))}
+.sfilm video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.sf-line{-webkit-appearance:none;appearance:none;position:absolute;left:0;bottom:-6px;width:100%;height:24px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--p:0%;--h:3px}
+.sf-line[hidden]{display:none}
+.sf-line:hover,.sf-line:active,.sf-line:focus-visible{--h:7px}
+.sf-line::-webkit-slider-runnable-track{height:var(--h);border-radius:9px;background:linear-gradient(90deg,var(--chalk) var(--p),rgba(231,235,227,.28) var(--p));transition:height .2s}
+.sf-line::-moz-range-track{height:var(--h);border-radius:9px;background:linear-gradient(90deg,var(--chalk) var(--p),rgba(231,235,227,.28) var(--p))}
+.sf-line::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:1px;opacity:0}
+.sf-line::-moz-range-thumb{width:1px;height:1px;border:0;opacity:0}
 .sf-ctl{position:absolute;left:20px;bottom:24px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:10px}
 .sf-ctl[hidden],.sf-ctl [hidden]{display:none}
 .sf-ctl button{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid rgba(231,235,227,.4);background:rgba(6,17,12,.75);color:var(--chalk);font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
@@ -62,8 +89,9 @@
 .sf-next i{font-style:normal}
 @media (max-width:759px){
   .sfilm{height:auto;padding:84px 0 28px;flex-direction:column;align-items:stretch;container-type:inline-size}
-  .sfilm video{width:100%}
-  .sf-ctl{position:static;flex-direction:row;padding:18px var(--gutR) 0 var(--gut)}
+  .sf-box{width:100%}
+  .sf-line{bottom:-34px;height:44px;left:var(--gut);width:calc(100% - var(--gut) - var(--gutR));--h:4px}
+  .sf-ctl{position:static;flex-direction:row;padding:40px var(--gutR) 0 var(--gut)}
   .sf-ctl[hidden]{display:flex;visibility:hidden}
   .sf-next{display:none}
 }
